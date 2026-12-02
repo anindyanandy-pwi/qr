@@ -329,6 +329,7 @@ body.disp main{max-width:none;padding:0}body.disp header{display:none}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="jp-visit.js"></script>
 <script>
 {
 const T={
@@ -906,12 +907,13 @@ window.__jpTest={openMed,medRects:()=>medRects,setRects:r=>{medRects=r;drawMed()
 applyLang();
 const h=location.hash.slice(1);
 if(typeof Peer==='undefined'||typeof QRCode==='undefined'){setStatus('offline','bad')}
-else if(/^c-[a-z0-9]{6}$/.test(h)){const c=h.slice(2);if(isMine(c))ownerPanel(c);else startCustomer(c)}
+else if(/^c-[a-z0-9]{6}$/.test(h)){const c=h.slice(2);if(isMine(c))ownerPanel(c);else{if(window.JPVisit){JPVisit.mark();JPVisit.guard(()=>!$('#cDone').hidden&&$('#cTok').textContent==='…')}startCustomer(c)}}
 else if(/^v-[a-z0-9]{6}$/.test(h)){startDisplay(h.slice(2))}
 else if(/^own-[a-z0-9]{6}\./.test(h)){const pp=h.slice(4).split('.');const c=pp[0];let nm=pp.slice(1).join('.');
   if(pp.length>=6){tok=pp[1];privJwk={kty:'EC',crv:'P-256',d:pp[2],x:pp[3],y:pp[4],ext:true,key_ops:['deriveKey']};store.set(KP+'tok',tok);store.set(KP+'priv',JSON.stringify(privJwk));nm=pp.slice(5).join('.')}
   try{nm=decodeURIComponent(nm)}catch(e){}shopCode=c;shopName=(nm||shopName||'—').slice(0,60);store.set(KP+'shop-code',shopCode);store.set(KP+'shop-name',shopName);history.replaceState(null,'',base);startShop()}
 else if(shopName&&shopCode){startShop()}
+else if(window.JPVisit&&JPVisit.recent())JPVisit.done({canStay:false});   // came by scanning a shop/desk QR: never the set-up form
 else{$('#vSetup').hidden=false}
 window.addEventListener('hashchange',()=>location.reload());
 }

@@ -77,6 +77,21 @@ textarea{flex:1;font:inherit;font-size:16px;padding:10px 12px;border:2px solid v
 .btn.ghost{background:none;color:var(--ink);border:2px solid var(--line)}
 button:focus-visible,textarea:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .center{text-align:center;margin-top:14px}
+.gopts{display:flex;flex-wrap:wrap;gap:4px 18px;margin:4px 0 6px}
+.gtitle{font-size:17px;margin:12px 2px 6px}
+.gate{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.gate li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;background:var(--card);border:2px solid var(--red);border-radius:16px;padding:12px 14px}
+.gate li.q{border-color:var(--line)}
+.gate .gn{font:800 34px/1 Archivo,system-ui,sans-serif;color:var(--red);grid-row:span 2}
+.gate .gw{font-weight:700;line-height:1.25}.gate .gs{font-size:14px;color:var(--mute)}
+.gate .gb{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.gate .gb .btn{min-height:46px}
+.jcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:10px;text-align:left}
+.jlbl{display:block;font-weight:700;margin:4px 0 6px}
+#jName{font:inherit;width:100%;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:10px 12px;box-sizing:border-box}
+.donebox{text-align:center;padding:18px 0 6px}.donebox h2{font-size:28px;margin:10px 0 6px}
+.donebox .tick{width:68px;height:68px;border-radius:50%;background:#0a7a3d;color:#fff;display:grid;place-items:center;margin:0 auto}.donebox .tick svg{width:36px;height:36px}
+.donebox .btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;margin-top:10px}
 .match{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 16px;margin-bottom:14px}
 .match b{font:800 40px/1 Archivo,system-ui,sans-serif;color:var(--red);flex:none}
 .match span{font-size:15px;line-height:1.35}
@@ -157,7 +172,28 @@ h2{font-size:17px;margin:26px 0 8px;color:var(--mute);font-weight:600}
   </section>
 
   <!-- Scanner side, before connection -->
-  <section id="vJoin" class="view"><div class="spin"></div></section>
+  <!-- sender (share mode): people who scanned, waiting for approval -->
+  <div id="gateWrap" hidden>
+    <div class="gopts"><label class="vochk"><input type="checkbox" id="oneOnly"><span data-t="oneOnly"></span></label><label class="vochk"><input type="checkbox" id="autoAll"><span data-t="autoAll"></span></label></div>
+    <h3 class="gtitle" id="gateTitle" data-t="gateT" hidden></h3>
+    <ul class="gate" id="gate"></ul>
+  </div>
+
+  <section id="vJoin" class="view"><div class="spin" id="joinSpin"></div>
+    <div class="jcard" id="joinCard" hidden>
+      <div class="match" id="jWait" hidden><b id="jNum">--</b><span id="jWaitTxt"></span></div>
+      <label class="jlbl" for="jName" data-t="yourName"></label>
+      <input type="text" id="jName" maxlength="40" autocomplete="name" data-ph="yourNamePh">
+      <p class="sub" data-t="yourNameSub" style="margin-top:6px"></p>
+    </div>
+  </section>
+
+  <!-- Scanner side, after the transfer -->
+  <section id="vDone" class="view">
+    <div class="donebox"><div class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h2 data-t="doneT"></h2><p class="sub" id="doneSub"></p>
+      <a class="btn ghost" id="ownBtn" href="send.html" data-t="ownBtn"></a></div>
+  </section>
 
   <!-- Connected: both sides can send -->
   <section id="vConn" class="view">
@@ -187,16 +223,17 @@ h2{font-size:17px;margin:26px 0 8px;color:var(--mute);font-weight:600}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="jp-visit.js"></script>
 <script>
 {
 const T={
-bn:{forFar:'দূরের কাউকে পাঠান',forAll:'সব সুবিধা',forPresent:'মিটিং স্ক্রিন',forOffline:'নেটওয়ার্ক ছাড়া পাঠান',voLbl:'শুধু দেখার জন্য পাঠান — ওদিকে সেভ বা প্রিন্ট করা যাবে না, দেখার পর মুছে যাবে (ছবি ও PDF)',voTag:'শুধু দেখার জন্য',view:'দেখুন',voClose:'বন্ধ করুন — ফাইল মুছে যাবে',voGone:'দেখা হয়েছে — মুছে ফেলা হয়েছে',voSeen:'দেখেছেন ✓ — ওঁর ফোন থেকে মুছে গেছে',voOnly:'শুধু ছবি ও PDF “শুধু দেখার জন্য” পাঠানো যায়; বাকিগুলো সাধারণভাবে গেল',voMark:'শুধু দেখার জন্য',forShop:'প্রিন্ট দোকানের জন্য',forDesk:'অফিস ডেস্কের স্থায়ী QR',title:'ঝটপট',tagline:'QR দেখান, ফাইল পাঠান',scan:'অন্য ফোনের ক্যামেরা দিয়ে এই QR স্ক্যান করুন',scanSub:'কোনো অ্যাপ লাগবে না। নম্বর সেভ করতে হবে না।',shareScan:'যাকে পাঠাবেন, সে এই QR স্ক্যান করুক',shareSub:'স্ক্যান করলেই ফাইল চলে যাবে',codeLbl:'কোড',coachT:'ঠিক UPI-র QR-এর মতো',coachP:'অন্য ফোনে ক্যামেরা খুলে এই QR-এর দিকে ধরুন। লিংক এলে খুলুন।',gotIt:'বুঝেছি',noCam:'ক্যামেরা নেই? কোড দিয়ে যুক্ত হন',codePh:'৬ অক্ষরের কোড',join:'যুক্ত হন',fsOpen:'QR বড় করুন',tapClose:'বন্ধ করতে যেকোনো জায়গায় ট্যাপ করুন',making:'QR তৈরি হচ্ছে…',ready:'স্ক্যানের অপেক্ষায়…',ready2:'আরেকজন স্ক্যান করলে তাকেও পাঠানো হবে',joining:'যুক্ত হচ্ছে…',connected:'যুক্ত হয়েছে',match:'দুই স্ক্রিনে একই নম্বর থাকলে বুঝবেন সঠিক ডিভাইসে যুক্ত হয়েছেন',pick:'ফাইল পাঠান',pickSub:'ছবি, PDF, যেকোনো ফাইল · একসাথে অনেকগুলো বাছতে পারেন',pickFirst:'ফাইল বেছে QR দেখান',pickFirstSub:'যাকে পাঠাবেন সে শুধু স্ক্যান করবে',textPh:'লিংক বা লেখা এখানে দিন',sendText:'পাঠান',save:'সেভ করুন',copy:'কপি',copied:'কপি হয়েছে',sent:'পৌঁছেছে ✓',sending:'পাঠানো হচ্ছে',receiving:'আসছে',got:'এসেছে ✓',you:'আপনি',them:'ওদিক থেকে',closed:'সংযোগ বন্ধ হয়ে গেছে',again:'নতুন QR',end:'বন্ধ করুন',cancel:'বাতিল',nFiles:'টি ফাইল',text1:'লেখা/লিংক',expired:'এই QR আর চালু নেই। নতুন QR স্ক্যান করুন।',badCode:'কোডটি ঠিক নয়',failConn:'সংযোগ হচ্ছে না। দুটো ডিভাইসেই ইন্টারনেট আছে কিনা দেখুন, অথবা একই Wi‑Fi বা হটস্পটে যুক্ত করুন।',noNet:'ইন্টারনেট পাওয়া যাচ্ছে না।',busy:'এই QR এখন অন্য কেউ ব্যবহার করছে।',keepOpen:'পাঠানো শেষ না হওয়া পর্যন্ত এই পেজ খোলা রাখুন',host:'পেজটি কোনো https ওয়েবসাইটে রাখলে তবেই QR কাজ করবে।',big:'ফাইলটি খুব বড় — ফোনে সমস্যা হতে পারে',history:'আদান-প্রদান',failed:'পাঠানো যায়নি',leave:'পাঠানো চলছে। বন্ধ করবেন?',install:'হোম স্ক্রিনে যোগ করুন',installSub:'তাহলে যেকোনো অ্যাপের Share মেনুতে "ঝটপট" আসবে'},
-hi:{forFar:'दूर किसी को भेजें',forAll:'सभी सुविधाएँ',forPresent:'मीटिंग स्क्रीन',forOffline:'नेटवर्क के बिना भेजें',voLbl:'सिर्फ़ देखने के लिए भेजें — उधर सेव या प्रिंट नहीं होगा, देखने के बाद मिट जाएगा (फ़ोटो और PDF)',voTag:'सिर्फ़ देखने के लिए',view:'देखें',voClose:'बंद करें — फ़ाइल मिट जाएगी',voGone:'देख लिया — मिटा दिया गया',voSeen:'देख लिया ✓ — उनके फ़ोन से मिट गया',voOnly:'सिर्फ़ फ़ोटो और PDF “सिर्फ़ देखने” के लिए जा सकते हैं; बाकी सामान्य रूप से गए',voMark:'सिर्फ़ देखने के लिए',forShop:'प्रिंट दुकान के लिए',forDesk:'ऑफ़िस डेस्क का स्थायी QR',title:'झटपट',tagline:'QR दिखाओ, फ़ाइल भेजो',scan:'दूसरे फ़ोन के कैमरे से यह QR स्कैन करें',scanSub:'कोई ऐप नहीं चाहिए। नंबर सेव करने की ज़रूरत नहीं।',shareScan:'जिसे भेजना है, वह यह QR स्कैन करे',shareSub:'स्कैन करते ही फ़ाइल चली जाएगी',codeLbl:'कोड',coachT:'बिल्कुल UPI QR की तरह',coachP:'दूसरे फ़ोन का कैमरा खोलकर इस QR की ओर रखें। लिंक आए तो खोलें।',gotIt:'समझ गया',noCam:'कैमरा नहीं? कोड से जुड़ें',codePh:'6 अक्षर का कोड',join:'जुड़ें',fsOpen:'QR बड़ा करें',tapClose:'बंद करने के लिए कहीं भी टैप करें',making:'QR बन रहा है…',ready:'स्कैन का इंतज़ार…',ready2:'कोई और स्कैन करे तो उसे भी भेजा जाएगा',joining:'जुड़ रहा है…',connected:'जुड़ गया',match:'दोनों स्क्रीन पर एक ही नंबर हो तो सही डिवाइस से जुड़े हैं',pick:'फ़ाइल भेजें',pickSub:'फ़ोटो, PDF, कोई भी फ़ाइल · एक साथ कई चुन सकते हैं',pickFirst:'फ़ाइल चुनकर QR दिखाएँ',pickFirstSub:'जिसे भेजना है, वह बस स्कैन करे',textPh:'लिंक या संदेश यहाँ लिखें',sendText:'भेजें',save:'सेव करें',copy:'कॉपी',copied:'कॉपी हो गया',sent:'पहुँच गया ✓',sending:'भेजा जा रहा है',receiving:'आ रहा है',got:'आ गया ✓',you:'आप',them:'उधर से',closed:'कनेक्शन बंद हो गया',again:'नया QR',end:'बंद करें',cancel:'रद्द करें',nFiles:' फ़ाइलें',text1:'संदेश/लिंक',expired:'यह QR अब चालू नहीं है। नया QR स्कैन करें।',badCode:'कोड सही नहीं है',failConn:'कनेक्शन नहीं हो रहा। दोनों डिवाइस में इंटरनेट देखें, या एक ही Wi‑Fi या हॉटस्पॉट से जोड़ें।',noNet:'इंटरनेट नहीं मिल रहा।',busy:'यह QR अभी कोई और इस्तेमाल कर रहा है।',keepOpen:'भेजना पूरा होने तक यह पेज खुला रखें',host:'यह पेज किसी https वेबसाइट पर रखने पर ही QR काम करेगा।',big:'फ़ाइल बहुत बड़ी है — फ़ोन पर दिक्कत हो सकती है',history:'लेन-देन',failed:'भेजा नहीं जा सका',leave:'भेजना चल रहा है। बंद करें?',install:'होम स्क्रीन पर जोड़ें',installSub:'फिर किसी भी ऐप के Share मेनू में "झटपट" आएगा'},
-en:{forFar:'Send to someone far away',forAll:'All tools',forPresent:'Meeting screen',forOffline:'Send without network',voLbl:'Send view-only — they can’t save or print it, and it’s deleted after viewing (photos & PDFs)',voTag:'View only',view:'View',voClose:'Close — the file will be deleted',voGone:'Viewed — deleted',voSeen:'Viewed ✓ — deleted from their phone',voOnly:'Only photos and PDFs can be view-only; the others were sent normally',voMark:'VIEW ONLY',forShop:'For print shops',forDesk:'Permanent QR for your desk',title:'Jhatpat',tagline:'Show a QR, send a file',scan:'Scan this QR with the other phone’s camera',scanSub:'No app needed. No need to save the number.',shareScan:'Ask the other person to scan this QR',shareSub:'The files go as soon as they scan',codeLbl:'Code',coachT:'Just like a UPI QR',coachP:'Open the camera on the other phone and point it here. Open the link that pops up.',gotIt:'Got it',noCam:'No camera? Join with the code',codePh:'6-letter code',join:'Join',fsOpen:'Enlarge QR',tapClose:'Tap anywhere to close',making:'Making QR…',ready:'Waiting for scan…',ready2:'Anyone else who scans will get them too',joining:'Connecting…',connected:'Connected',match:'If both screens show the same number, you’re connected to the right device',pick:'Send files',pickSub:'Photos, PDFs, any file · pick several at once',pickFirst:'Pick files, then show QR',pickFirstSub:'The other person just scans',textPh:'Paste a link or type a message',sendText:'Send',save:'Save',copy:'Copy',copied:'Copied',sent:'Delivered ✓',sending:'Sending',receiving:'Receiving',got:'Received ✓',you:'You',them:'From other side',closed:'Connection closed',again:'New QR',end:'Disconnect',cancel:'Cancel',nFiles:' files',text1:'message/link',expired:'This QR is no longer active. Scan a new one.',badCode:'That code isn’t valid',failConn:'Can’t connect. Check both devices have internet, or join the same Wi‑Fi or hotspot.',noNet:'No internet connection.',busy:'Someone else is using this QR right now.',keepOpen:'Keep this page open until sending finishes',host:'Put this page on an https website for the QR to work.',big:'Very large file — may struggle on a phone',history:'Transfers',failed:'Failed',leave:'Transfer in progress. Leave?',install:'Add to home screen',installSub:'Then “Jhatpat” appears in every app’s Share menu'}};
+bn:{yourName:'আপনার নাম',yourNamePh:'যেমন: রাহুল',yourNameSub:'যিনি পাঠাচ্ছেন তিনি আপনার নাম দেখে ফাইল পাঠাবেন। নামটা এই ফোনে মনে থাকবে।',waitHost:'যুক্ত হয়েছে — অপেক্ষা করুন…',waitApprove:'পাঠানো ফোনে এই নম্বর দেখা যাচ্ছে। উনি “পাঠান” চাপলেই ফাইল আসবে।',queuedTxt:'অনুমতি মিলেছে ✓ আগের জনের হয়ে গেলেই আপনার পালা।',refused:'যিনি পাঠাচ্ছেন তিনি এই ফাইল আপনাকে পাঠাতে চাননি।',gateT:'যাঁরা স্ক্যান করেছেন',noName:'নাম দেননি',approve:'পাঠান',refuse:'না',nextInLine:'পরের জন — এখনকার জনের পরে পাবেন',oneOnly:'শুধু একজনকে পাঠাব',autoAll:'জিজ্ঞেস না করে সবাইকে পাঠাও',oneDoneTxt:'পাঠানো হয়েছে ✓ QR বন্ধ করা হলো।',doneT:'শেষ হয়েছে ✓',doneFrom:n=>`${n}-এর সঙ্গে আদান-প্রদান শেষ। পাওয়া ফাইল নিচে আছে — সেভ করে নিন।`,doneNo:'পাওয়া ফাইল নিচে আছে — সেভ করে নিন।',ownBtn:'আমিও কিছু পাঠাতে চাই',sender:'পাঠানো মানুষ',approveFirst:'একজন স্ক্যান করেছেন — নিচে “পাঠান” চাপুন',forFar:'দূরের কাউকে পাঠান',forAll:'সব সুবিধা',forPresent:'মিটিং স্ক্রিন',forOffline:'নেটওয়ার্ক ছাড়া পাঠান',voLbl:'শুধু দেখার জন্য পাঠান — ওদিকে সেভ বা প্রিন্ট করা যাবে না, দেখার পর মুছে যাবে (ছবি ও PDF)',voTag:'শুধু দেখার জন্য',view:'দেখুন',voClose:'বন্ধ করুন — ফাইল মুছে যাবে',voGone:'দেখা হয়েছে — মুছে ফেলা হয়েছে',voSeen:'দেখেছেন ✓ — ওঁর ফোন থেকে মুছে গেছে',voOnly:'শুধু ছবি ও PDF “শুধু দেখার জন্য” পাঠানো যায়; বাকিগুলো সাধারণভাবে গেল',voMark:'শুধু দেখার জন্য',forShop:'প্রিন্ট দোকানের জন্য',forDesk:'অফিস ডেস্কের স্থায়ী QR',title:'ঝটপট',tagline:'QR দেখান, ফাইল পাঠান',scan:'অন্য ফোনের ক্যামেরা দিয়ে এই QR স্ক্যান করুন',scanSub:'কোনো অ্যাপ লাগবে না। নম্বর সেভ করতে হবে না।',shareScan:'যাকে পাঠাবেন, সে এই QR স্ক্যান করুক',shareSub:'স্ক্যান করলেই ফাইল চলে যাবে',codeLbl:'কোড',coachT:'ঠিক UPI-র QR-এর মতো',coachP:'অন্য ফোনে ক্যামেরা খুলে এই QR-এর দিকে ধরুন। লিংক এলে খুলুন।',gotIt:'বুঝেছি',noCam:'ক্যামেরা নেই? কোড দিয়ে যুক্ত হন',codePh:'৬ অক্ষরের কোড',join:'যুক্ত হন',fsOpen:'QR বড় করুন',tapClose:'বন্ধ করতে যেকোনো জায়গায় ট্যাপ করুন',making:'QR তৈরি হচ্ছে…',ready:'স্ক্যানের অপেক্ষায়…',ready2:'পরে কেউ স্ক্যান করলে আগে আপনার অনুমতি চাইবে',joining:'যুক্ত হচ্ছে…',connected:'যুক্ত হয়েছে',match:'দুই স্ক্রিনে একই নম্বর থাকলে বুঝবেন সঠিক ডিভাইসে যুক্ত হয়েছেন',pick:'ফাইল পাঠান',pickSub:'ছবি, PDF, যেকোনো ফাইল · একসাথে অনেকগুলো বাছতে পারেন',pickFirst:'ফাইল বেছে QR দেখান',pickFirstSub:'যাকে পাঠাবেন সে শুধু স্ক্যান করবে',textPh:'লিংক বা লেখা এখানে দিন',sendText:'পাঠান',save:'সেভ করুন',copy:'কপি',copied:'কপি হয়েছে',sent:'পৌঁছেছে ✓',sending:'পাঠানো হচ্ছে',receiving:'আসছে',got:'এসেছে ✓',you:'আপনি',them:'ওদিক থেকে',closed:'সংযোগ বন্ধ হয়ে গেছে',again:'নতুন QR',end:'বন্ধ করুন',cancel:'বাতিল',nFiles:'টি ফাইল',text1:'লেখা/লিংক',expired:'এই QR আর চালু নেই। নতুন QR স্ক্যান করুন।',badCode:'কোডটি ঠিক নয়',failConn:'সংযোগ হচ্ছে না। দুটো ডিভাইসেই ইন্টারনেট আছে কিনা দেখুন, অথবা একই Wi‑Fi বা হটস্পটে যুক্ত করুন।',noNet:'ইন্টারনেট পাওয়া যাচ্ছে না।',busy:'এই QR এখন অন্য কেউ ব্যবহার করছে।',keepOpen:'পাঠানো শেষ না হওয়া পর্যন্ত এই পেজ খোলা রাখুন',host:'পেজটি কোনো https ওয়েবসাইটে রাখলে তবেই QR কাজ করবে।',big:'ফাইলটি খুব বড় — ফোনে সমস্যা হতে পারে',history:'আদান-প্রদান',failed:'পাঠানো যায়নি',leave:'পাঠানো চলছে। বন্ধ করবেন?',install:'হোম স্ক্রিনে যোগ করুন',installSub:'তাহলে যেকোনো অ্যাপের Share মেনুতে "ঝটপট" আসবে'},
+hi:{yourName:'आपका नाम',yourNamePh:'जैसे: राहुल',yourNameSub:'भेजने वाले आपका नाम देखकर फ़ाइल भेजेंगे। नाम इसी फ़ोन में याद रहेगा।',waitHost:'जुड़ गया — रुकिए…',waitApprove:'भेजने वाले फ़ोन पर यही नंबर दिख रहा है। वे “भेजें” दबाएँगे तो फ़ाइल आएगी।',queuedTxt:'अनुमति मिल गई ✓ पिछले व्यक्ति के बाद आपकी बारी।',refused:'भेजने वाले ने यह फ़ाइल आपको नहीं भेजी।',gateT:'जिन्होंने स्कैन किया',noName:'नाम नहीं दिया',approve:'भेजें',refuse:'नहीं',nextInLine:'अगला — अभी वाले के बाद मिलेगा',oneOnly:'सिर्फ़ एक व्यक्ति को भेजूँगा',autoAll:'बिना पूछे सबको भेजो',oneDoneTxt:'भेज दिया ✓ QR बंद कर दिया गया।',doneT:'पूरा हुआ ✓',doneFrom:n=>`${n} के साथ लेन-देन पूरा। मिली फ़ाइलें नीचे हैं — सेव कर लें।`,doneNo:'मिली फ़ाइलें नीचे हैं — सेव कर लें।',ownBtn:'मैं भी कुछ भेजना चाहता हूँ',sender:'भेजने वाले',approveFirst:'किसी ने स्कैन किया है — नीचे “भेजें” दबाएँ',forFar:'दूर किसी को भेजें',forAll:'सभी सुविधाएँ',forPresent:'मीटिंग स्क्रीन',forOffline:'नेटवर्क के बिना भेजें',voLbl:'सिर्फ़ देखने के लिए भेजें — उधर सेव या प्रिंट नहीं होगा, देखने के बाद मिट जाएगा (फ़ोटो और PDF)',voTag:'सिर्फ़ देखने के लिए',view:'देखें',voClose:'बंद करें — फ़ाइल मिट जाएगी',voGone:'देख लिया — मिटा दिया गया',voSeen:'देख लिया ✓ — उनके फ़ोन से मिट गया',voOnly:'सिर्फ़ फ़ोटो और PDF “सिर्फ़ देखने” के लिए जा सकते हैं; बाकी सामान्य रूप से गए',voMark:'सिर्फ़ देखने के लिए',forShop:'प्रिंट दुकान के लिए',forDesk:'ऑफ़िस डेस्क का स्थायी QR',title:'झटपट',tagline:'QR दिखाओ, फ़ाइल भेजो',scan:'दूसरे फ़ोन के कैमरे से यह QR स्कैन करें',scanSub:'कोई ऐप नहीं चाहिए। नंबर सेव करने की ज़रूरत नहीं।',shareScan:'जिसे भेजना है, वह यह QR स्कैन करे',shareSub:'स्कैन करते ही फ़ाइल चली जाएगी',codeLbl:'कोड',coachT:'बिल्कुल UPI QR की तरह',coachP:'दूसरे फ़ोन का कैमरा खोलकर इस QR की ओर रखें। लिंक आए तो खोलें।',gotIt:'समझ गया',noCam:'कैमरा नहीं? कोड से जुड़ें',codePh:'6 अक्षर का कोड',join:'जुड़ें',fsOpen:'QR बड़ा करें',tapClose:'बंद करने के लिए कहीं भी टैप करें',making:'QR बन रहा है…',ready:'स्कैन का इंतज़ार…',ready2:'आगे कोई स्कैन करेगा तो पहले आपकी अनुमति माँगेगा',joining:'जुड़ रहा है…',connected:'जुड़ गया',match:'दोनों स्क्रीन पर एक ही नंबर हो तो सही डिवाइस से जुड़े हैं',pick:'फ़ाइल भेजें',pickSub:'फ़ोटो, PDF, कोई भी फ़ाइल · एक साथ कई चुन सकते हैं',pickFirst:'फ़ाइल चुनकर QR दिखाएँ',pickFirstSub:'जिसे भेजना है, वह बस स्कैन करे',textPh:'लिंक या संदेश यहाँ लिखें',sendText:'भेजें',save:'सेव करें',copy:'कॉपी',copied:'कॉपी हो गया',sent:'पहुँच गया ✓',sending:'भेजा जा रहा है',receiving:'आ रहा है',got:'आ गया ✓',you:'आप',them:'उधर से',closed:'कनेक्शन बंद हो गया',again:'नया QR',end:'बंद करें',cancel:'रद्द करें',nFiles:' फ़ाइलें',text1:'संदेश/लिंक',expired:'यह QR अब चालू नहीं है। नया QR स्कैन करें।',badCode:'कोड सही नहीं है',failConn:'कनेक्शन नहीं हो रहा। दोनों डिवाइस में इंटरनेट देखें, या एक ही Wi‑Fi या हॉटस्पॉट से जोड़ें।',noNet:'इंटरनेट नहीं मिल रहा।',busy:'यह QR अभी कोई और इस्तेमाल कर रहा है।',keepOpen:'भेजना पूरा होने तक यह पेज खुला रखें',host:'यह पेज किसी https वेबसाइट पर रखने पर ही QR काम करेगा।',big:'फ़ाइल बहुत बड़ी है — फ़ोन पर दिक्कत हो सकती है',history:'लेन-देन',failed:'भेजा नहीं जा सका',leave:'भेजना चल रहा है। बंद करें?',install:'होम स्क्रीन पर जोड़ें',installSub:'फिर किसी भी ऐप के Share मेनू में "झटपट" आएगा'},
+en:{yourName:'Your name',yourNamePh:'e.g. Rahul',yourNameSub:'The sender sees your name before sending. It’s remembered on this phone.',waitHost:'Connected — please wait…',waitApprove:'The sender sees this same number. The file comes as soon as they tap “Send”.',queuedTxt:'Approved ✓ You’re next, right after the current person.',refused:'The sender chose not to send this to you.',gateT:'People who scanned',noName:'No name given',approve:'Send',refuse:'No',nextInLine:'Next in line — gets it after the current person',oneOnly:'Send to one person only',autoAll:'Send to everyone without asking',oneDoneTxt:'Sent ✓ The QR has been closed.',doneT:'Done ✓',doneFrom:n=>`Finished with ${n}. Anything you received is below — save it.`,doneNo:'Anything you received is below — save it.',ownBtn:'I want to send something too',sender:'the sender',approveFirst:'Someone scanned — tap “Send” below',forFar:'Send to someone far away',forAll:'All tools',forPresent:'Meeting screen',forOffline:'Send without network',voLbl:'Send view-only — they can’t save or print it, and it’s deleted after viewing (photos & PDFs)',voTag:'View only',view:'View',voClose:'Close — the file will be deleted',voGone:'Viewed — deleted',voSeen:'Viewed ✓ — deleted from their phone',voOnly:'Only photos and PDFs can be view-only; the others were sent normally',voMark:'VIEW ONLY',forShop:'For print shops',forDesk:'Permanent QR for your desk',title:'Jhatpat',tagline:'Show a QR, send a file',scan:'Scan this QR with the other phone’s camera',scanSub:'No app needed. No need to save the number.',shareScan:'Ask the other person to scan this QR',shareSub:'The files go as soon as they scan',codeLbl:'Code',coachT:'Just like a UPI QR',coachP:'Open the camera on the other phone and point it here. Open the link that pops up.',gotIt:'Got it',noCam:'No camera? Join with the code',codePh:'6-letter code',join:'Join',fsOpen:'Enlarge QR',tapClose:'Tap anywhere to close',making:'Making QR…',ready:'Waiting for scan…',ready2:'The next person who scans will ask you first',joining:'Connecting…',connected:'Connected',match:'If both screens show the same number, you’re connected to the right device',pick:'Send files',pickSub:'Photos, PDFs, any file · pick several at once',pickFirst:'Pick files, then show QR',pickFirstSub:'The other person just scans',textPh:'Paste a link or type a message',sendText:'Send',save:'Save',copy:'Copy',copied:'Copied',sent:'Delivered ✓',sending:'Sending',receiving:'Receiving',got:'Received ✓',you:'You',them:'From other side',closed:'Connection closed',again:'New QR',end:'Disconnect',cancel:'Cancel',nFiles:' files',text1:'message/link',expired:'This QR is no longer active. Scan a new one.',badCode:'That code isn’t valid',failConn:'Can’t connect. Check both devices have internet, or join the same Wi‑Fi or hotspot.',noNet:'No internet connection.',busy:'Someone else is using this QR right now.',keepOpen:'Keep this page open until sending finishes',host:'Put this page on an https website for the QR to work.',big:'Very large file — may struggle on a phone',history:'Transfers',failed:'Failed',leave:'Transfer in progress. Leave?',install:'Add to home screen',installSub:'Then “Jhatpat” appears in every app’s Share menu'}};
 const $=s=>document.querySelector(s);
 let lang;try{lang=localStorage.getItem('qrp-lang')}catch(e){}
 if(!T[lang])lang=/^hi/.test(navigator.language)?'hi':/^en/.test(navigator.language)?'en':'bn';
-const t=k=>T[lang][k]||k;
+const t=(k,...a)=>{const v=T[lang][k]||k;return typeof v==='function'?v(...a):v};
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 const PREFIX='qrpathao-',CHUNK=64*1024,HIGH=4<<20;
@@ -323,6 +360,7 @@ function hostQR(mode){
   $('#pickFirst').hidden=mode==='share';$('#codeToggle').hidden=mode==='share';$('#codeForm').hidden=true;
   $('#coach').hidden=!!store.get('qrp-coach');
   if(mode==='share')renderStagedThumbs();
+  $('#gateWrap').hidden=mode!=='share';$('#gate').innerHTML='';$('#gateTitle').hidden=true;
   const q=$('#qr');q.innerHTML='';q.classList.add('wait');$('#code').textContent='· · · · · ·';$('#url').textContent='';code='';
   $('#againWrap').hidden=true;$('#endWrap').hidden=true;
   if(!/^https:|^http:\/\/(localhost|127\.)/.test(location.href))setStatus('host','bad');
@@ -337,6 +375,7 @@ function hostQR(mode){
     lockScreen();
   });
   peer.on('connection',cn=>{
+    if(role==='share'){gateAdd(cn);return}
     if(conn&&conn.open){cn.on('open',()=>{cn.send(JSON.stringify({t:'busy'}));setTimeout(()=>cn.close(),800)});return}
     setup(cn);
   });
@@ -345,6 +384,8 @@ function hostQR(mode){
 }
 function joiner(c){
   role='join';show('vJoin');setStatus('joining');
+  if(window.JPVisit){JPVisit.mark();JPVisit.guard(()=>!!cur||busyOut,leaveVisit)}
+  $('#jName').value=store.get('jp-name')||'';$('#joinCard').hidden=false;$('#jWait').hidden=true;
   peer=new Peer({config:ICE});
   peer.on('open',()=>{
     setup(peer.connect(PREFIX+c,{serialization:'raw',reliable:true}));
@@ -357,40 +398,119 @@ function peerErr(e){
   if(conn&&conn.open&&/network|server-error|socket/.test(e.type))return; // signalling lost, direct link still alive
   fail(e.type==='peer-unavailable'?'expired':/network|server-error|socket|browser-incompatible/.test(e.type)?'noNet':'failConn');
 }
-function fail(k){setStatus(k,'bad');if(role==='join'){show('vJoin');$('#vJoin').innerHTML=''}
+function fail(k){setStatus(k,'bad');if(role==='join'){show('vJoin');$('#joinSpin').hidden=true;$('#joinCard').hidden=true}
   $('#againWrap').hidden=false;$('#endWrap').hidden=true}
 function matchNum(a,b){let h=0;for(const ch of[a,b].sort().join('|'))h=(h*31+ch.charCodeAt(0))>>>0;return 10+h%90}
-function setup(c){
-  conn=c;
-  c.on('open',()=>{
-    clearTimeout(joinTimer);closeFs();
-    $('#matchNum').textContent=matchNum(peer.id,c.peer);
-    show('vConn');setStatus('connected','good','…');$('#endWrap').hidden=false;$('#againWrap').hidden=true;
-    c.send(JSON.stringify({t:'hi',dev:dev()}));lockScreen();chime();
-    if(role==='share'){staged.texts.forEach(v=>{c.send(JSON.stringify({t:'x',v}));addText(v,'out')});sendFiles(staged.files)}
-  });
+function setup(c,who){
+  conn=c;peerWho=who||'';entered=false;
+  if(c.open)opened(c);else c.on('open',()=>opened(c));
   c.on('data',onData);
   c.on('close',()=>closed('closed'));
   c.on('error',()=>closed('failConn'));
   setTimeout(()=>{const pc=c.peerConnection;if(pc)pc.addEventListener('iceconnectionstatechange',()=>{if(pc.iceConnectionState==='failed'){if(c.open)closed('failConn');else fail('failConn')}})},0);
+}
+const myName=()=>(($('#jName')||{}).value||'').trim().slice(0,40);
+let peerWho='',entered=false,wasRefused=false;
+function opened(c){
+  clearTimeout(joinTimer);
+  $('#matchNum').textContent=matchNum(peer.id,c.peer);
+  c.send(JSON.stringify({t:'hi',dev:dev(),name:role==='join'?myName():(store.get('jp-from')||store.get('jp-name')||'')}));lockScreen();
+  if(role==='join'){$('#joinSpin').hidden=true;setStatus('waitHost');return}   // wait for the sender's go-ahead
+  enterConn();
+  if(role==='share'){staged.texts.forEach(v=>{c.send(JSON.stringify({t:'x',v}));addText(v,'out')});sendFiles(staged.files)}
+}
+function enterConn(){if(entered)return;entered=true;closeFs();show('vConn');setStatus('connected','good',peerWho||'…');$('#endWrap').hidden=false;$('#againWrap').hidden=true;chime()}
+$('#jName').oninput=()=>{store.set('jp-name',myName());if(conn&&conn.open&&role==='join')try{conn.send(JSON.stringify({t:'hi',dev:dev(),name:myName()}))}catch(e){}};
+
+/* ---------- share mode: everyone who scans waits for the sender's OK ---------- */
+const gate=[];let served=0;
+const gLabel=g=>(g.name||t('noName'))+(g.dev?' · '+g.dev:'');
+function gateAdd(cn){
+  const g={c:cn,name:'',dev:'',num:0,st:'pending'};gate.push(g);
+  g.h=d=>{if(typeof d!=='string')return;let m;try{m=JSON.parse(d)}catch(e){return}
+    if(m.t==='hi'){g.name=String(m.name||'').slice(0,40);g.dev=String(m.dev||'').slice(0,30);drawGate()}};
+  cn.on('data',g.h);
+  cn.on('open',()=>{
+    g.num=matchNum(peer.id,cn.peer);
+    if(oneDone()){refuse(g);return}
+    cn.send(JSON.stringify({t:'gate',num:g.num}));
+    if($('#autoAll').checked)setTimeout(()=>approve(g),300);else{chime();if(!(conn&&conn.open))setStatus('approveFirst','good')}
+    drawGate();
+  });
+  cn.on('close',()=>{const i=gate.indexOf(g);if(i>=0){gate.splice(i,1);drawGate()}});
+}
+const oneDone=()=>$('#oneOnly').checked&&served>0;
+function refuse(g){try{g.c.send(JSON.stringify({t:'refused'}))}catch(e){}setTimeout(()=>{try{g.c.close()}catch(e){}},1500);const i=gate.indexOf(g);if(i>=0)gate.splice(i,1);drawGate()}
+function approve(g){
+  if(gate.indexOf(g)<0)return;
+  if(conn&&conn.open){g.st='queued';try{g.c.send(JSON.stringify({t:'queued'}))}catch(e){}drawGate();handOn();return}
+  activate(g);
+}
+function activate(g){
+  const i=gate.indexOf(g);if(i>=0)gate.splice(i,1);
+  g.c.off('data',g.h);served++;drawGate();
+  setup(g.c,gLabel(g));
+}
+function drawGate(){
+  const w=$('#gateWrap');w.hidden=role!=='share';if(w.hidden)return;
+  const ul=$('#gate');ul.innerHTML='';$('#gateTitle').hidden=!gate.length;
+  gate.forEach(g=>{const li=document.createElement('li');if(g.st==='queued')li.className='q';
+    const n=document.createElement('b');n.className='gn';n.textContent=g.num||'--';
+    const w1=document.createElement('div');w1.className='gw';w1.textContent=g.name||t('noName');
+    const w2=document.createElement('div');w2.className='gs';w2.textContent=(g.dev||'')+(g.st==='queued'?' · '+t('nextInLine'):'');
+    li.append(n,w1,w2);
+    if(g.st==='pending'){const b=document.createElement('div');b.className='gb';
+      const a=document.createElement('button');a.className='btn';a.textContent=t('approve');a.onclick=()=>approve(g);
+      const r=document.createElement('button');r.className='btn ghost';r.textContent=t('refuse');r.onclick=()=>refuse(g);
+      b.append(a,r);li.append(b)}
+    ul.append(li)});
+}
+$('#oneOnly').onchange=()=>{if(oneDone()&&!(conn&&conn.open))stopShare()};
+function stopShare(){
+  gate.slice().forEach(refuse);
+  try{peer&&peer.destroy()}catch(e){}peer=null;
+  show('vQr');$('#qr').innerHTML='';$('#code').textContent='· · · · · ·';code='';
+  setStatus('oneDoneTxt','good');$('#againWrap').hidden=false;$('#endWrap').hidden=true;unlock();
+}
+
+/* ---------- scanner side: finished ---------- */
+function showDone(){
+  try{conn&&conn.close()}catch(e){}conn=null;
+  show('vDone');$('#doneSub').textContent=peerWho?t('doneFrom',peerWho):t('doneNo');
+  setStatus('');$('#endWrap').hidden=true;$('#againWrap').hidden=true;unlock();
+}
+function leaveVisit(){if(entered||Object.keys(items).length)showDone();else{try{conn&&conn.close()}catch(e){}if(window.JPVisit)JPVisit.done()}}
+$('#ownBtn').onclick=()=>{if(window.JPVisit)JPVisit.clear()};
+
+/* share mode: once this person has everything, the next approved person gets their turn */
+function handOn(){
+  if(role!=='share'||!gate.some(x=>x.st==='queued'))return;
+  setTimeout(()=>{const pending=Object.values(items).some(li=>{const k=li.querySelector('.itag').dataset.k;return k==='sending'});
+    if(!pending&&!busyOut&&!queue.length&&conn&&conn.open)try{conn.close()}catch(e){}},1200);
 }
 function closed(k){
   if(!conn)return;conn=null;queue.length=0;
   if(cur){setTag(cur.li,'failed');cur=null}
   for(const id in items){const li=items[id];if(li.querySelector('.itag').dataset.k==='sending'&&!li.classList.contains('done'))setTag(li,'failed')}
   $('#endWrap').hidden=true;
-  if(role==='share'){show('vQr');setStatus('ready2','good');return} // same QR keeps working for the next person
+  if(role==='share'){                                   // same QR keeps working — next approved person, if any
+    if(oneDone()){stopShare();return}
+    const nx=gate.find(x=>x.st==='queued'&&x.c.open);if(nx){activate(nx);return}
+    show('vQr');setStatus(gate.length?'approveFirst':'ready2','good');return}
+  if(role==='join'&&wasRefused){conn=null;fail('refused');return}
+  if(role==='join'&&entered){showDone();return}
   unlock();setStatus(k,'bad');$('#againWrap').hidden=false;
-  if(role==='join'){show('vJoin');$('#vJoin').innerHTML=''}else{show('vQr');$('#qr').innerHTML='';$('#code').textContent='· · · · · ·';code=''}
+  if(role==='join'){show('vJoin');$('#joinSpin').hidden=true;$('#joinCard').hidden=true}else{show('vQr');$('#qr').innerHTML='';$('#code').textContent='· · · · · ·';code=''}
 }
 function reset(){
   try{conn&&conn.close()}catch(e){}conn=null;
+  gate.slice().forEach(g=>{try{g.c.close()}catch(e){}});gate.length=0;served=0;
   try{peer&&peer.destroy()}catch(e){}peer=null;
-  history.replaceState(null,'',base);$('#vJoin').innerHTML='<div class="spin"></div>';
+  history.replaceState(history.state,'',base);$('#joinSpin').hidden=false;$('#joinCard').hidden=true;$('#gateWrap').hidden=true;
 }
 function startShare(files,texts){reset();staged={files,texts};hostQR('share')}
 $('#again').onclick=()=>{reset();staged={files:[],texts:[]};hostQR('recv')};
-$('#end').onclick=()=>{if(busyOut&&!window.confirm(t('leave')))return;reset();staged={files:[],texts:[]};hostQR('recv')};
+$('#end').onclick=()=>{if(busyOut&&!window.confirm(t('leave')))return;if(role==='join'){showDone();return}reset();staged={files:[],texts:[]};hostQR('recv')};
 $('#cancel').onclick=$('#again').onclick;
 $('#pickFirst').onclick=()=>$('#file2').click();
 $('#file2').onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)startShare(fs,[])};
@@ -406,7 +526,11 @@ $('#codeForm').onsubmit=e=>{
 function onData(d){
   if(typeof d==='string'){
     let m;try{m=JSON.parse(d)}catch(e){return}
-    if(m.t==='hi')setStatus('connected','good',String(m.dev||'').slice(0,30));
+    if(m.t==='hi'){const nm=String(m.name||'').slice(0,40),dv=String(m.dev||'').slice(0,30);if(nm||!peerWho)peerWho=nm?nm+(dv?' · '+dv:''):dv;
+      if(role==='join'){$('#jWait').hidden=true;enterConn()}if(entered)setStatus('connected','good',peerWho)}
+    else if(m.t==='gate'){$('#jNum').textContent=m.num;$('#jWaitTxt').textContent=t('waitApprove');$('#jWait').hidden=false;setStatus('waitHost')}
+    else if(m.t==='queued'){$('#jWaitTxt').textContent=t('queuedTxt')}
+    else if(m.t==='refused'){wasRefused=true;fail('refused');try{conn&&conn.close()}catch(e){}}
     else if(m.t==='busy'){conn.close();fail('busy')}
     else if(m.t==='viewed'&&items[m.id])setTag(items[m.id],'voSeen');
     else if(m.t==='f'){const c=cur={id:m.id,name:String(m.name).slice(0,200)||'file',size:+m.size||0,mime:String(m.mime||''),vo:!!m.vo&&viewable(String(m.mime||''),String(m.name)),parts:[],got:0};cur.li=addItem(m.id,cur.name,cur.size,'in');
@@ -414,7 +538,7 @@ function onData(d){
       if(c.size>32*1048576&&window.JPSink&&!c.vo)c.sinkP=JPSink.open('qs-'+c.id,c.name,c.size,c.mime).then(k=>{c.sink=k;for(const p of c.parts)k.write(p);c.parts=[]}).catch(()=>{})}
     else if(m.t==='e'&&cur&&cur.id===m.id)finish();
     else if(m.t==='x'){addText(String(m.v).slice(0,20000),'in');chime()}
-    else if(m.t==='ok'&&items[m.id])setTag(items[m.id],'sent');
+    else if(m.t==='ok'&&items[m.id]){setTag(items[m.id],'sent');handOn()}
     return;
   }
   if(!cur)return;
@@ -558,6 +682,7 @@ else{
   const h=location.hash.slice(1);
   if(h==='share')takeShared().then(s=>{if(s.files.length||s.texts.length)startShare(s.files,s.texts);else{reset();hostQR('recv')}});
   else if(/^[a-z0-9]{6,20}$/.test(h))joiner(h);
+  else if(window.JPVisit&&JPVisit.recent())JPVisit.done({canStay:false});   // came here by scanning someone's QR: no start screen
   else hostQR('recv');
 }
 window.addEventListener('hashchange',()=>location.reload());

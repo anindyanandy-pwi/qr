@@ -120,6 +120,7 @@ body.viewer main{padding:0 8px 12px}
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="jp-visit.js"></script>
 <script src="jp-link.js"></script>
 <script>
 {
@@ -334,7 +335,9 @@ $('#vLive').onclick=async()=>{follow=true;renderLive();VV.z=1;VV.zl.textContent=
 
 applyLang();
 if(typeof Peer==='undefined'||typeof QRCode==='undefined'){setStatus('noNet','bad')}
-else{const h=location.hash.slice(1);if(/^[a-z0-9]{6}$/.test(h))viewer(h);else presenter()}
+else{const h=location.hash.slice(1);if(/^[a-z0-9]{6}$/.test(h)){if(window.JPVisit){JPVisit.mark();JPVisit.guard(()=>!$('#vLoad').hidden&&parseFloat($('#vBar').style.width||0)>0)}viewer(h)}
+  else if(window.JPVisit&&JPVisit.recent())JPVisit.done({canStay:false});   // a viewer never lands on the presenter screen
+  else presenter()}
 window.addEventListener('hashchange',()=>location.reload());
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 window.__jpPres={PV,VV,setZoom,center,get follow(){return follow}};
