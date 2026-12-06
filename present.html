@@ -2,11 +2,13 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' blob: data: https://jhatpat-drop.jhatpat-drop.workers.dev https://0.peerjs.com wss://0.peerjs.com; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111111">
-<title>ঝটপট — মিটিং স্ক্রিন</title>
+<title>তড়িৎ — মিটিং স্ক্রিন</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Hind+Siliguri:wght@400;600;700&family=Hind:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -60,11 +62,12 @@ body.viewer main{padding:0 8px 12px}
 @media (max-width:520px){body.viewer header{padding:8px 4px}body.viewer .tag{display:none}.ctrl .btn{min-width:48px}}
 @media (prefers-reduced-motion:reduce){.dot{transition:none}}
 </style>
+<script src="jp-safe.js"></script>
 </head>
 <body>
 <main>
   <header>
-    <a class="brand" href="home.html"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#e4002b"/><rect x="8" y="8" width="13" height="13" rx="3" fill="none" stroke="#fff" stroke-width="3"/><rect x="12.5" y="12.5" width="4" height="4" rx="1" fill="#fff"/><path d="M20 31 31 20M23.5 20H31v7.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <a class="brand" href="home.html"><svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#111111"/><rect x="14" y="42" width="6" height="6" rx="1" fill="#ffd400"/><rect x="14" y="58" width="6" height="6" rx="1" fill="#ffd400"/><rect x="14" y="82" width="6" height="6" rx="1" fill="#ffd400"/><rect x="22" y="34" width="6" height="6" rx="1" fill="#ffd400"/><rect x="22" y="50" width="6" height="6" rx="1" fill="#ffd400"/><rect x="22" y="58" width="6" height="6" rx="1" fill="#ffd400"/><rect x="22" y="82" width="6" height="6" rx="1" fill="#ffd400"/><rect x="22" y="90" width="6" height="6" rx="1" fill="#ffd400"/><rect x="30" y="58" width="6" height="6" rx="1" fill="#ffd400"/><rect x="30" y="74" width="6" height="6" rx="1" fill="#ffd400"/><rect x="30" y="90" width="6" height="6" rx="1" fill="#ffd400"/><rect x="38" y="34" width="6" height="6" rx="1" fill="#ffd400"/><rect x="38" y="42" width="6" height="6" rx="1" fill="#ffd400"/><rect x="38" y="50" width="6" height="6" rx="1" fill="#ffd400"/><rect x="38" y="66" width="6" height="6" rx="1" fill="#ffd400"/><rect x="38" y="74" width="6" height="6" rx="1" fill="#ffd400"/><rect x="38" y="82" width="6" height="6" rx="1" fill="#ffd400"/><rect x="38" y="90" width="6" height="6" rx="1" fill="#ffd400"/><rect x="46" y="34" width="6" height="6" rx="1" fill="#ffd400"/><rect x="46" y="42" width="6" height="6" rx="1" fill="#ffd400"/><rect x="46" y="50" width="6" height="6" rx="1" fill="#ffd400"/><rect x="46" y="58" width="6" height="6" rx="1" fill="#ffd400"/><rect x="46" y="66" width="6" height="6" rx="1" fill="#ffd400"/><rect x="46" y="74" width="6" height="6" rx="1" fill="#ffd400"/><rect x="46" y="82" width="6" height="6" rx="1" fill="#ffd400"/><rect x="46" y="90" width="6" height="6" rx="1" fill="#ffd400"/><path d="M56 28h29.92l14.08 14.08v47.92H56z" fill="#ffd400" stroke="#ffd400" stroke-width="3" stroke-linejoin="round"/><path d="M85.92 28v14.08h14.08" fill="none" stroke="#111111" stroke-width="3.5" stroke-linejoin="round"/><path d="M80.2 44l-7.199999999999999 12.0h4.8l-2.4 9.6l8.4 -13.2h-4.8l2.4 -8.4z" fill="#111111"/></svg>
       <div><h1 data-t="title"></h1><div class="tag" data-t="tagline"></div></div></a>
     <div class="lang"><button data-l="bn">বাংলা</button><button data-l="hi">हिंदी</button><button data-l="en">EN</button></div>
   </header>
@@ -118,8 +121,8 @@ body.viewer main{padding:0 8px 12px}
   <div class="status" id="status" hidden></div>
 </main>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="lib/qrcode.min.js"></script>
+<script src="lib/peerjs.min.js"></script>
 <script src="jp-visit.js"></script>
 <script src="jp-link.js"></script>
 <script>
@@ -135,7 +138,7 @@ const t=k=>T[lang][k]??k;
 let stK='',stC='';
 function setStatus(k,c=''){stK=k;stC=c;const s=$('#status');s.hidden=!k;s.className='status '+c;s.textContent=k?t(k):''}
 let role='',vcur=0,follow=true,liveCur=0;
-function applyLang(){document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));setStatus(stK,stC);document.title='ঝটপট — '+t('title');renderPg();renderLive()}
+function applyLang(){document.documentElement.lang=lang;document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t(e.dataset.t));document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lang));setStatus(stK,stC);document.title='তড়িৎ — '+t('title');renderPg();renderLive()}
 document.querySelectorAll('.lang button').forEach(b=>b.onclick=()=>{lang=b.dataset.l;store.set('qrp-lang',lang);applyLang()});
 const PREFIX='jppres-';
 const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'},
@@ -148,8 +151,8 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 let pdfP=null;
 function loadPdf(){
-  if(!pdfP)pdfP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
-    s.onload=()=>{if(!window.pdfjsLib)return rej(new Error('pdfjs'));pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';res(pdfjsLib)};
+  if(!pdfP)pdfP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='lib/pdf.min.js';
+    s.onload=()=>{if(!window.pdfjsLib)return rej(new Error('pdfjs'));pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js';res(pdfjsLib)};
     s.onerror=()=>rej(new Error('pdfjs'));document.head.append(s)});
   return pdfP;
 }
@@ -160,7 +163,7 @@ async function buildSlides(list){
   const out=[];
   for(let i=0;i<list.length;i++){const f=list[i];
     if(isPdf(f)){let lib;try{lib=await loadPdf()}catch(e){setStatus('libFail','bad');throw e}
-      const d=await lib.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;docs[i]=d;for(let p=1;p<=d.numPages;p++)out.push({fi:i,p})}
+      const d=await lib.getDocument({isEvalSupported:false,data:new Uint8Array(await f.arrayBuffer())}).promise;docs[i]=d;for(let p=1;p<=d.numPages;p++)out.push({fi:i,p})}
     else if(/^image\//.test(f.type)||/\.(png|jpe?g|webp|gif)$/i.test(f.name)){docs[i]=await loadImg(f);out.push({fi:i,p:0})}
   }
   return out;
@@ -292,7 +295,7 @@ $('#linkAll').onclick=async()=>{
   b.disabled=false;b.textContent=t('linkAll');
 };
 $('#linkCopy').onclick=async()=>{try{await navigator.clipboard.writeText(deckLink);$('#linkCopy').textContent=t('copied')}catch(e){}};
-$('#linkShare').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'ঝটপট',url:deckLink})}catch(e){}}else $('#linkCopy').click()};
+$('#linkShare').onclick=async()=>{if(navigator.share){try{await navigator.share({title:'তড়িৎ',url:deckLink})}catch(e){}}else $('#linkCopy').click()};
 
 /* ================= VIEWER ================= */
 let canDl=false,vconn=null,lastView=null,lastPtMsg=null;
@@ -312,14 +315,14 @@ function viewer(c){
       let m;try{m=JSON.parse(d)}catch(e){return}
       if(m.t==='deck'){deck={files:m.files,blobs:[],total:m.files.reduce((a,f)=>a+f.size,0),got:0};canDl=!!m.dl;liveCur=m.cur||0;$('#vLoad').hidden=false;$('#vWrap').hidden=true;$('#vCtrl').hidden=true;$('#vSave').innerHTML='';$('#vMsg').textContent=t('loading')}
       else if(m.t==='f'&&deck){rx={i:m.i,parts:[],got:0}}
-      else if(m.t==='e'&&deck&&rx){const f=deck.files[rx.i];deck.blobs[rx.i]=new File(rx.parts,f.name,{type:f.mime});deck.got+=rx.got;rx=null;
+      else if(m.t==='e'&&deck&&rx){const f=deck.files[rx.i];deck.blobs[rx.i]=new File(rx.parts,JPSafe.name(f.name),{type:String(f.mime||'').slice(0,100)});deck.got+=rx.got;rx=null;
         if(deck.blobs.filter(Boolean).length===deck.files.length){files=deck.blobs;try{slides=await buildSlides(files)}catch(e){if(stK!=='libFail')setStatus('bad','bad');return}
           $('#vLoad').hidden=true;$('#vWrap').hidden=false;$('#vCtrl').hidden=false;follow=true;renderLive();await vgo(liveCur);if(lastView)applyView(lastView);saveBtn()}}
       else if(m.t==='go'){liveCur=m.i;if(follow&&slides.length){VV.z=1;VV.zl.textContent='100%';await vgo(m.i)}}
       else if(m.t==='view'){lastView=m;if(follow&&slides.length&&vcur===liveCur)applyView(m)}
       else if(m.t==='pt'){lastPtMsg=m;if(follow&&vcur===liveCur)placeDot(VV,m)}
       else if(m.t==='dl'){canDl=m.on;saveBtn()}
-      else if(m.t==='link'&&/^https?:\/\/[^\s]+\/send\.html#g=/.test(m.url)){const a=$('#vLink');a.href=m.url;a.textContent=t('vLink');a.hidden=false}
+      else if(m.t==='link'&&typeof m.url==='string'&&m.url.startsWith(location.origin+location.pathname.replace(/[^/]*$/,'')+'send.html#g=')){const a=$('#vLink');a.href=m.url;a.textContent=t('vLink');a.hidden=false}
       function prog(){if(!deck)return;$('#vBar').style.width=Math.min(100,(deck.got+(rx?rx.got:0))/Math.max(1,deck.total)*100)+'%'}
     });
     vconn.on('close',()=>setStatus('lost','bad'));

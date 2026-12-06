@@ -1,12 +1,12 @@
 {
   "id": "desk",
-  "name": "ঝটপট · আমার ডেস্ক · My Desk",
+  "name": "তড়িৎ · আমার ডেস্ক · My Desk",
   "short_name": "আমার ডেস্ক",
   "start_url": "desk.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f3f1ec",
-  "theme_color": "#e4002b",
+  "theme_color": "#111111",
   "icons": [
     {
       "src": "icon-192.png",

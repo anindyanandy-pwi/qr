@@ -2,11 +2,13 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' blob: data: https://jhatpat-drop.jhatpat-drop.workers.dev https://0.peerjs.com wss://0.peerjs.com; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#e4002b">
-<title>ঝটপট</title>
+<meta name="theme-color" content="#111111">
+<title>তড়িৎ</title>
 <link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@800&family=Hind+Siliguri:wght@400;600;700&family=Hind:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -35,12 +37,13 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset
 .note{font-size:13px;color:var(--mute);margin:18px 4px 0}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:12px;font-weight:700;z-index:9}
 </style>
+<script src="jp-safe.js"></script>
 </head>
 <body>
 <main>
   <header>
-    <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#e4002b"/><rect x="8" y="8" width="13" height="13" rx="3" fill="none" stroke="#fff" stroke-width="3"/><rect x="12.5" y="12.5" width="4" height="4" rx="1" fill="#fff"/><path d="M20 31 31 20M23.5 20H31v7.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div><h1>ঝটপট</h1><div class="tag" data-t="tag"></div></div></div>
+    <div class="brand"><svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#111111"/><rect x="14" y="42" width="6" height="6" rx="1" fill="#ffd400"/><rect x="14" y="58" width="6" height="6" rx="1" fill="#ffd400"/><rect x="14" y="82" width="6" height="6" rx="1" fill="#ffd400"/><rect x="22" y="34" width="6" height="6" rx="1" fill="#ffd400"/><rect x="22" y="50" width="6" height="6" rx="1" fill="#ffd400"/><rect x="22" y="58" width="6" height="6" rx="1" fill="#ffd400"/><rect x="22" y="82" width="6" height="6" rx="1" fill="#ffd400"/><rect x="22" y="90" width="6" height="6" rx="1" fill="#ffd400"/><rect x="30" y="58" width="6" height="6" rx="1" fill="#ffd400"/><rect x="30" y="74" width="6" height="6" rx="1" fill="#ffd400"/><rect x="30" y="90" width="6" height="6" rx="1" fill="#ffd400"/><rect x="38" y="34" width="6" height="6" rx="1" fill="#ffd400"/><rect x="38" y="42" width="6" height="6" rx="1" fill="#ffd400"/><rect x="38" y="50" width="6" height="6" rx="1" fill="#ffd400"/><rect x="38" y="66" width="6" height="6" rx="1" fill="#ffd400"/><rect x="38" y="74" width="6" height="6" rx="1" fill="#ffd400"/><rect x="38" y="82" width="6" height="6" rx="1" fill="#ffd400"/><rect x="38" y="90" width="6" height="6" rx="1" fill="#ffd400"/><rect x="46" y="34" width="6" height="6" rx="1" fill="#ffd400"/><rect x="46" y="42" width="6" height="6" rx="1" fill="#ffd400"/><rect x="46" y="50" width="6" height="6" rx="1" fill="#ffd400"/><rect x="46" y="58" width="6" height="6" rx="1" fill="#ffd400"/><rect x="46" y="66" width="6" height="6" rx="1" fill="#ffd400"/><rect x="46" y="74" width="6" height="6" rx="1" fill="#ffd400"/><rect x="46" y="82" width="6" height="6" rx="1" fill="#ffd400"/><rect x="46" y="90" width="6" height="6" rx="1" fill="#ffd400"/><path d="M56 28h29.92l14.08 14.08v47.92H56z" fill="#ffd400" stroke="#ffd400" stroke-width="3" stroke-linejoin="round"/><path d="M85.92 28v14.08h14.08" fill="none" stroke="#111111" stroke-width="3.5" stroke-linejoin="round"/><path d="M80.2 44l-7.199999999999999 12.0h4.8l-2.4 9.6l8.4 -13.2h-4.8l2.4 -8.4z" fill="#111111"/></svg>
+      <div><h1>তড়িৎ</h1><div class="tag" data-t="tag"></div></div></div>
     <div class="lang"><button data-l="bn">বাংলা</button><button data-l="hi">हिंदी</button><button data-l="en">EN</button></div>
   </header>
   <a class="bigsend" href="send.html"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 12h13M12 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b data-t="sendT"></b><small data-t="sendP"></small></span></a>
@@ -107,9 +110,9 @@ function draw(){
     d.innerHTML=`<div class="ic"><svg viewBox="0 0 24 24">${IC[k]}</svg></div><b></b><p></p><div class="row"><a class="btn" href="${p}"></a><button class="btn ghost" type="button"></button></div>`;
     d.querySelector('b').textContent=t(k+'T');d.querySelector('p').textContent=t(k+'P');
     d.querySelector('a').textContent=t('open');
-    const sb=d.querySelector('button');sb.textContent=t('share');sb.onclick=()=>share(t(k+'T')+' — ঝটপট',abs(p));
+    const sb=d.querySelector('button');sb.textContent=t('share');sb.onclick=()=>share(t(k+'T')+' — তড়িৎ',abs(p));
     const mine=k==='desk'&&deskCode?['myDesk','desk.html#c-'+deskCode,'deskT']:k==='shop'&&shopCode?['myShop','shop.html#c-'+shopCode,'shopT']:null;
-    if(mine){const m=document.createElement('button');m.type='button';m.className='btn mine';m.textContent=t(mine[0]);m.onclick=()=>share(t(mine[2])+' — ঝটপট',abs(mine[1]));d.querySelector('.row').append(m)}
+    if(mine){const m=document.createElement('button');m.type='button';m.className='btn mine';m.textContent=t(mine[0]);m.onclick=()=>share(t(mine[2])+' — তড়িৎ',abs(mine[1]));d.querySelector('.row').append(m)}
     box.append(d);
   }
 }

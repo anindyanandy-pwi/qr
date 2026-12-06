@@ -2,6 +2,27 @@
 
 Every release has its own branch on GitHub (`release-vX.Y`). To roll back, publish that branch's files.
 
+## 1.2.0 — 6 Dec 2026 (branch `release-v1.2`)
+Name and look
+- The app is now **Tadit · তড়িৎ · तड़ित**, with a new icon (a file in flight, trailing QR squares). The web address is unchanged.
+- New About page: who made it, plain-words privacy, safety tips, a thank-you form and a problem/security report form. The maker's name links there (no phone number anywhere).
+- Counter: the number of files delivered is counted (nothing else) and shown publicly once it passes 1,000.
+- One-tap "Say thanks", offered once after a successful transfer.
+- Stored links now hold up to 10 MB and last at most 24 hours; anything bigger goes directly, phone to phone.
+- A permanent address for printed QR codes (`…workers.dev/go`) and a scannable logo (`tadit-qr-logo.svg`).
+
+Security (from the December audit)
+- PDF previews no longer allow a crafted PDF to run code.
+- The shop page checks what a file really is before printing; a disguised web page can no longer run.
+- "Link this device" addresses ask for confirmation and can no longer silently replace a desk.
+- Customers' phones now make a shop prove it holds the desk's key; if it can't, files go to the encrypted drop box instead.
+- App/program files show a red warning and are never saved automatically; trick characters are removed from file names.
+- The receive QR now asks the owner to approve each person, with matching numbers.
+- A sender can no longer push more data than it announced; shops have limits on jobs and file sizes.
+- Server: real upload size is counted, daily limits per person and overall, only real notification services accepted, plain error messages.
+- All script libraries are now served from the app itself, with a browser security policy; pages refuse to run inside another site's frame.
+- The meeting screen's download button only accepts links on this site. The UPI ID is shown before paying.
+
 ## 1.1.0 — 6 Dec 2026 (branch `release-v1.1`)
 - Many files are routed to the direct way instead of refused (no 30-file block); messages appear where you tapped.
 - Big batches: one summary card ("200 files · 5.1 GB"), folded list drawn in parts, time estimates.

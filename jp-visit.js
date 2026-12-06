@@ -1,4 +1,4 @@
-/* Jhatpat — people who arrive by scanning someone's QR are VISITORS.
+/* Tadit — people who arrive by scanning someone's QR are VISITORS.
    A visitor must never be dropped onto a page's own start screen (a fresh QR, a shop
    set-up form, the presenter screen). This remembers, for this browser tab only, that
    the tab came from a scan; catches the first Back press; and shows a plain "Done" screen. */

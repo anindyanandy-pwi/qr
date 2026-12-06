@@ -1,12 +1,12 @@
 {
-  "name": "ঝটপট · Jhatpat — QR দিয়ে ফাইল পাঠান",
-  "short_name": "ঝটপট",
+  "name": "তড়িৎ · Tadit — QR দিয়ে ফাইল পাঠান",
+  "short_name": "তড়িৎ",
   "description": "QR দেখান, ফাইল পাঠান। কোনো অ্যাপ নয়, নম্বর সেভ নয়।",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f3f1ec",
-  "theme_color": "#e4002b",
+  "theme_color": "#111111",
   "icons": [
     {
       "src": "icon-192.png",

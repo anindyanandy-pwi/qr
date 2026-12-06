@@ -16,11 +16,18 @@ const MAX_FILES = 30;
 const MAX_DROPS = 20;
 const TTL = 24 * 3600 * 1000;    // delete after 24 h
 const STALE_UPLOAD = 3600 * 1000;
-const LINK_EXP = [3600, 86400, 7 * 86400];     // 1 hour, 1 day, 7 days
-const LINK_PARTS = 110;                        // ~100 MB per link
+const LINK_EXP = [3600, 86400];                // 1 hour or 1 day
+const LINK_MAX = 10 * 1024 * 1024;             // a stored link holds at most 10 MB; bigger goes directly, phone to phone
+const LINK_PARTS = 10 + MAX_FILES;             // 1 MB pieces: 10 MB over at most 30 files
 const LINK_STORE = 350 * 1024 * 1024;          // all live links together (free database is 500 MB)
 const DAY_LINKS = 30, DAY_BYTES = 300 * 1024 * 1024;   // per person per day
 const PIN_TRIES = 5, REPORTS_BLOCK = 3;
+const DAY_ALL_LINKS = 400;                     // everyone together, per day: keeps the free plan from being used up
+const DAY_DROPS = 40, DAY_DESKS = 15, DAY_THANKS = 5, DAY_PINGS = 300;   // per person per day
+const APP = 'https://anindyanandy-pwi.github.io/qr/';
+// only real phone-notification services may be used as a "tell me" address
+const PUSH_HOST = /(^|\.)(fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com|push\.apple\.com)$/;
+const pushOk = u => { try { const x = new URL(u); return x.protocol === 'https:' && PUSH_HOST.test(x.hostname) && u.length < 1000; } catch (e) { return false; } };
 
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { ...CORS, 'Content-Type': 'application/json' } });
 const enc = new TextEncoder();
@@ -43,6 +50,8 @@ const SCHEMA = [
   'CREATE TABLE IF NOT EXISTS pmsg(ep TEXT PRIMARY KEY, msg TEXT, at INTEGER)',
   'CREATE TABLE IF NOT EXISTS rl(k TEXT PRIMARY KEY, n INTEGER, bytes INTEGER, day TEXT)',
   'CREATE INDEX IF NOT EXISTS subs_code ON subs(code)',
+  'CREATE TABLE IF NOT EXISTS thanks(id INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER, kind TEXT, name TEXT, place TEXT, msg TEXT, lang TEXT)',
+  'CREATE TABLE IF NOT EXISTS stats(day TEXT PRIMARY KEY, files INTEGER, xfers INTEGER, thanks INTEGER)',
 ];
 let schemaReady = false;
 async function ensureSchema(env) {
@@ -56,7 +65,7 @@ export default {
   async fetch(req, env, ctx) {
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
     try { await ensureSchema(env); return await route(req, env, ctx); }
-    catch (e) { return json({ error: String(e && e.message || e) }, 500); }
+    catch (e) { console.error(e); return json({ error: e instanceof SyntaxError ? 'bad' : 'server' }, e instanceof SyntaxError ? 400 : 500); }
   },
   async scheduled(_ev, env, ctx) { ctx.waitUntil((async () => { await ensureSchema(env); await cleanup(env); })()); },
 };
@@ -68,17 +77,43 @@ async function owner(req, env, code) {
   return d && d.tok === await sha(tok) ? d : null;
 }
 
+const today = () => new Date().toISOString().slice(0, 10);
+// one counter per person per day per purpose; the IP is hashed with a server secret and kept for that day only
+async function allow(req, env, what, max) {
+  const day = today();
+  const k = await sha(what + '|' + (req.headers.get('CF-Connecting-IP') || 'x') + '|' + day + '|' + (env.VAPID_PRIVATE_JWK || '').slice(-24));
+  const r = await env.DB.prepare('INSERT INTO rl(k,n,bytes,day) VALUES(?,1,0,?) ON CONFLICT(k) DO UPDATE SET n=n+1 RETURNING n').bind(k, day).first();
+  return r.n <= max;
+}
+const clip = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, ' ').trim().slice(0, n);
+
 async function route(req, env, ctx) {
   const p = new URL(req.url).pathname.split('/').filter(Boolean);
+  if (p[0] === 'go') return Response.redirect(APP, 302);             // the address printed on stickers and standees: never changes
+  if (p[0] === 's' && req.method === 'GET') {                        // public counter
+    const r = await env.DB.prepare('SELECT COALESCE(SUM(files),0) AS files, COALESCE(SUM(xfers),0) AS xfers, COALESCE(SUM(thanks),0) AS thanks, MIN(day) AS since FROM stats').first();
+    return new Response(JSON.stringify(r), { headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'public, max-age=60' } });
+  }
+  if (p[0] === 'c' && req.method === 'POST') {                       // "a transfer finished": a number of files, nothing else
+    const b = await req.json(); const n = Math.max(0, Math.min(500, Math.floor(+b.files || 0)));
+    if (!n || !await allow(req, env, 'c', DAY_PINGS)) return json({ ok: true });
+    await env.DB.prepare('INSERT INTO stats(day,files,xfers,thanks) VALUES(?,?,1,0) ON CONFLICT(day) DO UPDATE SET files=files+excluded.files, xfers=xfers+1').bind(today(), n).run();
+    return json({ ok: true });
+  }
+  if (p[0] === 't' && req.method === 'POST') {                       // a thank-you (or a problem report) for the maker
+    const b = await req.json(); const kind = b.kind === 'report' ? 'report' : 'thanks';
+    if (!await allow(req, env, 't', DAY_THANKS)) return json({ error: 'daily' }, 429);
+    await env.DB.batch([
+      env.DB.prepare('INSERT INTO thanks(at,kind,name,place,msg,lang) VALUES(?,?,?,?,?,?)').bind(Date.now(), kind, clip(b.name, 60), clip(b.place, 60), clip(b.msg, 600), ['bn', 'hi', 'en'].includes(b.lang) ? b.lang : ''),
+      env.DB.prepare('INSERT INTO stats(day,files,xfers,thanks) VALUES(?,0,0,?) ON CONFLICT(day) DO UPDATE SET thanks=thanks+excluded.thanks').bind(today(), kind === 'thanks' ? 1 : 0),
+    ]);
+    return json({ ok: true });
+  }
   if (p[0] === 'vapid') return json({ key: env.VAPID_PUBLIC });
   if (p[0] === 'health') return json({ ok: true });
   // Maker contact: redirects to WhatsApp so the number is never in the site's code.
   // Set with: npx wrangler secret put CONTACT_WA   (digits with country code, e.g. 9198xxxxxxxx)
-  if (p[0] === 'contact') {
-    const n = String(env.CONTACT_WA || '').replace(/\D/g, '');
-    if (!n) return new Response('Contact link not set yet.', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
-    return Response.redirect('https://wa.me/' + n + '?text=' + encodeURIComponent('Hello, I found you through Jhatpat (ঝটপট).'), 302);
-  }
+  if (p[0] === 'contact') return Response.redirect(APP + 'about.html', 302);
   if (p[0] === 'l') return links(req, env, ctx, p);
   if (p[0] === 'pm' && /^[0-9a-f]{64}$/.test(p[1] || '')) {      // service worker asks: any message for this phone?
     const m = await env.DB.prepare('SELECT msg FROM pmsg WHERE ep=?').bind(p[1]).first();
@@ -97,6 +132,7 @@ async function route(req, env, ctx) {
     const h = await sha(tok);
     const d = await env.DB.prepare('SELECT tok FROM desks WHERE code=?').bind(code).first();
     if (d && d.tok !== h) return json({ error: 'taken' }, 403);
+    if (!d && !await allow(req, env, 'k', DAY_DESKS)) return json({ error: 'daily' }, 429);
     await env.DB.prepare('INSERT INTO desks(code,tok,pub,name,mode,at) VALUES(?,?,?,?,?,?) ON CONFLICT(code) DO UPDATE SET pub=excluded.pub,name=excluded.name,mode=excluded.mode,at=excluded.at')
       .bind(code, h, JSON.stringify({ x: String(b.pub.x), y: String(b.pub.y) }), String(b.name || '').slice(0, 80), b.mode === 'shop' ? 'shop' : 'desk', Date.now()).run();
     return json({ ok: true });
@@ -122,6 +158,7 @@ async function route(req, env, ctx) {
     const id = p[3];
     if (!id && M === 'POST') {                         // visitor opens a drop
       if (!await env.DB.prepare('SELECT code FROM desks WHERE code=?').bind(code).first()) return json({ error: 'none' }, 404);
+      if (!await allow(req, env, 'd', DAY_DROPS)) return json({ error: 'daily' }, 429);
       const b = await req.json();
       const parts = (Array.isArray(b.files) ? b.files : []).map(x => Math.max(1, Math.floor(+x || 1)));
       if (!b.epk || !b.epk.x || !b.epk.y || typeof b.meta !== 'string' || b.meta.length > 20000 || parts.length > MAX_FILES || sum(parts) > MAX_PARTS_DROP)
@@ -180,7 +217,7 @@ async function route(req, env, ctx) {
   if (act === 'sub' && (M === 'POST' || M === 'DELETE')) {
     if (!await owner(req, env, code)) return json({ error: 'auth' }, 401);
     const b = await req.json();
-    if (!b.endpoint || !/^https:\/\//.test(b.endpoint) || b.endpoint.length > 1000) return json({ error: 'bad' }, 400);
+    if (!b.endpoint || !pushOk(String(b.endpoint))) return json({ error: 'bad' }, 400);
     if (M === 'POST') await env.DB.prepare('INSERT OR REPLACE INTO subs(endpoint,code,at) VALUES(?,?,?)').bind(b.endpoint, code, Date.now()).run();
     else await env.DB.prepare('DELETE FROM subs WHERE endpoint=? AND code=?').bind(b.endpoint, code).run();
     return json({ ok: true });
@@ -197,23 +234,27 @@ async function links(req, env, ctx, p) {
     const b = await req.json();
     const parts = (Array.isArray(b.parts) ? b.parts : []).map(x => Math.max(1, Math.floor(+x || 1)));
     const total = Math.max(0, Math.floor(+b.total || 0));
-    if (parts.length > MAX_FILES || sum(parts) > LINK_PARTS || typeof b.manifest !== 'string' || b.manifest.length > 60000)
+    if (parts.length > MAX_FILES || sum(parts) > LINK_PARTS || sum(parts) - parts.length > LINK_MAX / 1048576 || total > LINK_MAX + 65536 || typeof b.manifest !== 'string' || b.manifest.length > 60000)
       return json({ error: 'limits' }, 413);
+    const acct = Math.max(total, (sum(parts) - parts.length) * 1048576);       // never trust a size smaller than the pieces imply
     const exp = LINK_EXP.includes(+b.exp) ? +b.exp : 86400;
     // per-person daily limit (IP is hashed with a server secret and kept for one day only)
-    const day = new Date().toISOString().slice(0, 10);
+    const day = today();
+    const all = await env.DB.prepare('SELECT n FROM rl WHERE k=?').bind('ALL|' + day).first();
+    if (all && all.n >= DAY_ALL_LINKS) return json({ error: 'daily' }, 429);
     const who = await sha((req.headers.get('CF-Connecting-IP') || 'x') + '|' + day + '|' + (env.VAPID_PRIVATE_JWK || '').slice(-24));
     const r = await env.DB.prepare('SELECT n,bytes FROM rl WHERE k=?').bind(who).first();
-    if (r && (r.n >= DAY_LINKS || r.bytes + total > DAY_BYTES)) return json({ error: 'daily' }, 429);
+    if (r && (r.n >= DAY_LINKS || r.bytes + acct > DAY_BYTES)) return json({ error: 'daily' }, 429);
     const used = await env.DB.prepare('SELECT COALESCE(SUM(total),0) AS t FROM links').first();
-    if (used.t + total > LINK_STORE) return json({ error: 'store' }, 507);
+    if (used.t + acct > LINK_STORE) return json({ error: 'store' }, 507);
     const nid = rid(12), up = rid(24);
     const pin = /^\d{4,8}$/.test(String(b.pin || '')) ? await sha(nid + '|' + b.pin) : null;
-    const sub = typeof b.sub === 'string' && /^https:\/\//.test(b.sub) && b.sub.length < 1000 ? b.sub : null;
+    const sub = typeof b.sub === 'string' && pushOk(b.sub) ? b.sub : null;
     await env.DB.batch([
       env.DB.prepare('INSERT INTO links(id,up,parts,total,manifest,exp,maxdl,opens,lastopen,pin,tries,sub,lang,reports,ready,at) VALUES(?,?,?,?,?,?,?,0,0,?,0,?,?,0,0,?)')
-        .bind(nid, await sha(up), JSON.stringify(parts), total, b.manifest, now + exp * 1000, b.maxdl === 1 ? 1 : 0, pin, sub, ['bn', 'hi', 'en'].includes(b.lang) ? b.lang : 'bn', now),
-      env.DB.prepare('INSERT INTO rl(k,n,bytes,day) VALUES(?,1,?,?) ON CONFLICT(k) DO UPDATE SET n=n+1,bytes=bytes+excluded.bytes').bind(who, total, day),
+        .bind(nid, await sha(up), JSON.stringify(parts), acct, b.manifest, now + exp * 1000, b.maxdl === 1 ? 1 : 0, pin, sub, ['bn', 'hi', 'en'].includes(b.lang) ? b.lang : 'bn', now),
+      env.DB.prepare('INSERT INTO rl(k,n,bytes,day) VALUES(?,1,?,?) ON CONFLICT(k) DO UPDATE SET n=n+1,bytes=bytes+excluded.bytes').bind(who, acct, day),
+      env.DB.prepare('INSERT INTO rl(k,n,bytes,day) VALUES(?,1,0,?) ON CONFLICT(k) DO UPDATE SET n=n+1').bind('ALL|' + day, day),
     ]);
     return json({ id: nid, up, exp: now + exp * 1000 });
   }
@@ -238,7 +279,9 @@ async function links(req, env, ctx, p) {
     if (act === 'done' && M === 'POST') {
       const have = await env.DB.prepare('SELECT COUNT(*) AS n FROM lchunks WHERE id=?').bind(id).first();
       if (have.n !== sum(parts)) return json({ error: 'incomplete' }, 409);
-      await env.DB.prepare('UPDATE links SET ready=1 WHERE id=?').bind(id).run();
+      const real = await env.DB.prepare('SELECT COALESCE(SUM(LENGTH(data)),0) AS b FROM lchunks WHERE id=?').bind(id).first();
+      if (real.b > LINK_MAX + parts.length * 64 + 1048576) { await delLink(env, id); return json({ error: 'limits' }, 413); }
+      await env.DB.prepare('UPDATE links SET ready=1,total=? WHERE id=?').bind(real.b, id).run();
       return json({ ok: true });
     }
   }

@@ -1,4 +1,4 @@
-/* Jhatpat — send-as-link engine (used by send.html and the meeting screen).
+/* Tadit — send-as-link engine (used by send.html and the meeting screen).
    Files are encrypted on this device (AES-256-GCM). The key goes only into the
    link's #fragment, which browsers never send to any server, so the drop box
    stores data it cannot read. */
@@ -43,7 +43,7 @@ async function createLink(files,opts,onProg){
     done++;onProg&&onProg(done/(done+jobs.length+1e-9)*0.999)}};
   await Promise.all([worker(),worker(),worker()]);
   const d=await fetch(`${API}/l/${j.id}/done`,{method:'POST',headers:H});if(!d.ok)throw new Error('done');
-  onProg&&onProg(1);
+  onProg&&onProg(1);window.JPCount&&JPCount(files.length);
   const url=dir()+'send.html#g='+j.id+'.'+b64u(raw);
   const rec={id:j.id,up:j.up,url,exp:j.exp,at:Date.now(),n:files.length,names:files.slice(0,3).map(f=>f.name),pin:opts.pin||'',once:!!opts.once};
   try{const l=JSON.parse(localStorage.getItem('jp-links')||'[]').filter(x=>x.exp>Date.now());l.unshift(rec);localStorage.setItem('jp-links',JSON.stringify(l.slice(0,30)))}catch(e){}
@@ -62,6 +62,7 @@ async function openLink(id,keyB64,pin){
   const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j.error||'http');e.code=j.error;e.left=j.left;throw e}
   const key=await aes(ub64(keyB64));
   const man=JSON.parse(new TextDecoder().decode(await open(key,ub64(j.manifest))));
+  if(window.JPSafe&&man&&Array.isArray(man.files))man.files.forEach(f=>{f.name=JPSafe.name(f.name)});
   return{man,key,tok:j.tok,exp:j.exp,once:j.once,id};
 }
 async function fetchFile(L,n,onProg){
@@ -70,7 +71,7 @@ async function fetchFile(L,n,onProg){
     let buf;for(let t=0;;t++){try{const r=await fetch(`${API}/l/${L.id}/${n}/${k}?t=${L.tok}`,{cache:'no-store'});if(!r.ok)throw new Error('dl'+r.status);buf=await r.arrayBuffer();break}catch(e){if(t>3)throw e;await new Promise(z=>setTimeout(z,800*(t+1)))}}
     out.push(await open(L.key,buf));onProg&&onProg((k+1)/f.parts);
   }
-  return new File(out,f.name,{type:f.type||'application/octet-stream'});
+  return new File(out,window.JPSafe?JPSafe.name(f.name):f.name,{type:String(f.type||'application/octet-stream').slice(0,100)});
 }
 async function report(id){try{await fetch(`${API}/l/${id}/report`,{method:'POST'})}catch(e){}}
 

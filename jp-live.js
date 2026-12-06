@@ -1,4 +1,4 @@
-/* Jhatpat — live link for big files: phone/PC to phone/PC directly, nothing stored on any server.
+/* Tadit — live link for big files: phone/PC to phone/PC directly, nothing stored on any server.
    The sender's page is the server while it stays open. The receiver asks for a file from a byte
    offset, so a dropped connection simply continues where it stopped (resume).
    WebRTC encrypts everything on the wire (DTLS); the link ID is random and unguessable. */
@@ -40,7 +40,7 @@ function host(files,info,cb={}){
             if(st.state==='pending'&&st.rt&&okRt.has(st.rt))approve(st)}   // same phone reconnecting after a drop: already approved
           else if(m.t==='get'&&files[m.i]&&st.state==='ok')stream(c,st,+m.i,Math.max(0,+m.off||0),m.seq);
           else if(m.t==='prog'){st.file=+m.i;st.got=+m.got||0;st.rate=+m.rate||0}
-          else if(m.t==='got')st.done.add(+m.i);
+          else if(m.t==='got'){if(!st.done.has(+m.i)&&files[+m.i]&&window.JPCount)JPCount(1);st.done.add(+m.i)}
           cb.change&&cb.change()});
         const gone=()=>{conns.delete(c);cb.change&&cb.change()};c.on('close',gone);c.on('error',gone);
       });
@@ -99,7 +99,7 @@ function join(id,cb={}){
   let live=false,lastP=0,rateBytes=0,rateT=0,rate=0;
   function onData(d){
     if(typeof d==='string'){let m;try{m=JSON.parse(d)}catch(e){return}
-      if(m.t==='list'){list=m;cb.list&&cb.list(m)}
+      if(m.t==='list'){if(window.JPSafe&&Array.isArray(m.files))m.files.forEach(f=>{f.name=JPSafe.name(f.name)});list=m;cb.list&&cb.list(m)}
       else if(m.t==='gate'){cb.state&&cb.state('waiting',m.num)}
       else if(m.t==='refused'||m.t==='stopped'){closed=true;clearTimeout(retryT);const j=job;job=null;if(j)try{j.sink.pause()}catch(e){}cb.state&&cb.state(m.t);setTimeout(()=>{try{peer.destroy()}catch(e){}},300)}
       else if(m.t==='s'&&job&&m.seq===job.seq&&m.i===job.i){live=m.off===job.sink.written}

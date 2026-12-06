@@ -1,4 +1,4 @@
-/* Jhatpat — save incoming files straight to storage instead of memory.
+/* Tadit — save incoming files straight to storage instead of memory.
    Order of preference:
    1. a file/folder the person chose (PC Chrome/Edge: showSaveFilePicker / showDirectoryPicker)
    2. the browser's private storage (OPFS), written from a small worker — Android Chrome, iPhone iOS 16.4+, PCs

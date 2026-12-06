@@ -1,9 +1,9 @@
 // Receives files/links from the Android Share menu and hands them to the page.
 // ---- offline copy of the app: network first (always fresh when online), cache when offline
-const APP_CACHE='jp-app-v9';
-const PRE=['./','home.html','send.html','jp-link.js','jp-sink.js','jp-live.js','jp-visit.js','credit.js','index.html','offline.html','present.html','shop.html','desk.html','manifest.json','icon-192.png',
-  'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js','https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js',
-  'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js','https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'];
+const APP_CACHE='jp-app-v10';
+const PRE=['./','home.html','send.html','jp-link.js','jp-sink.js','jp-live.js','jp-visit.js','jp-safe.js','credit.js','about.html','icon-180.png','index.html','offline.html','present.html','shop.html','desk.html','manifest.json','icon-192.png',
+  'lib/qrcode.min.js','lib/jsQR.js',
+  'lib/peerjs.min.js','lib/pdf.min.js','lib/jszip.min.js'];
 const LIB=/^(cdnjs\.cloudflare\.com|cdn\.jsdelivr\.net|unpkg\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)$/;
 self.addEventListener('install',e=>e.waitUntil((async()=>{
   const c=await caches.open(APP_CACHE);
@@ -56,7 +56,7 @@ async function linkMsg(){
   try{const s=await self.registration.pushManager.getSubscription();if(!s)return false;
     const h=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s.endpoint)))].map(x=>x.toString(16).padStart(2,'0')).join('');
     const m=await (await fetch(API+'/pm/'+h,{cache:'no-store'})).json();
-    if(m&&m.k==='opened'){await self.registration.showNotification('ঝটপট',{body:(PUSH_L[m.lang]||PUSH_L.en)(m.n),icon:'icon-192.png',badge:'icon-192.png',tag:'jp-link',renotify:true,data:{page:'send.html'}});return true}
+    if(m&&m.k==='opened'){await self.registration.showNotification('তড়িৎ',{body:(PUSH_L[m.lang]||PUSH_L.en)(m.n),icon:'icon-192.png',badge:'icon-192.png',tag:'jp-link',renotify:true,data:{page:'send.html'}});return true}
   }catch(x){}return false;
 }
 self.addEventListener('push',e=>{e.waitUntil((async()=>{
@@ -71,7 +71,7 @@ self.addEventListener('push',e=>{e.waitUntil((async()=>{
     }
   }catch(x){}
   const body=total?(PUSH_N[lang]||PUSH_N.en)(total):(PUSH_G[lang]||PUSH_G.en);
-  await self.registration.showNotification('ঝটপট'+(name?' · '+name:''),{body,icon:'icon-192.png',badge:'icon-192.png',tag:'jp-drop',renotify:true,data:{page}});
+  await self.registration.showNotification('তড়িৎ'+(name?' · '+name:''),{body,icon:'icon-192.png',badge:'icon-192.png',tag:'jp-drop',renotify:true,data:{page}});
 })())});
 self.addEventListener('notificationclick',e=>{e.notification.close();e.waitUntil((async()=>{
   const url=new URL((e.notification.data&&e.notification.data.page)||'desk.html',self.registration.scope).href;
