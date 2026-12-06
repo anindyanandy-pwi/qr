@@ -2,6 +2,15 @@
 
 Every release has its own branch on GitHub (`release-vX.Y`). To roll back, publish that branch's files.
 
+## 1.4.0 — 6 Dec 2026 (branch `release-v1.4`)
+- New home: **https://app.tadit.workers.dev/** (Cloudflare). The GitHub address keeps working and is updated together with it.
+- The server moved to `jhatpat-drop.tadit.workers.dev` (the Cloudflare account address was renamed from "jhatpat-drop" to "tadit").
+- The scannable logo now opens the new address directly.
+- Bengali and Hindi on the Send, shop/desk, meeting and offline pages: stiff phrases replaced with everyday words.
+- Tests no longer add to the public counter.
+
+How to publish a release: push to GitHub `main`, then run `site-worker/build.sh` and `npx wrangler deploy` inside `site-worker/`.
+
 ## 1.3.0 — 6 Dec 2026 (branch `release-v1.3`)
 - New colours on every page, matching the logo: black and yellow for actions, red only for warnings and errors.
 - The maker's name now sits under the app name in every page header.

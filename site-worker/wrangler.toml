@@ -1,0 +1,13 @@
+# Tadit — the app itself, served from Cloudflare at https://app.tadit.workers.dev/
+# Build the folder first:  ./site-worker/build.sh   then:  npx wrangler deploy  (run inside site-worker/)
+name = "app"
+main = "index.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+html_handling = "none"
+not_found_handling = "none"

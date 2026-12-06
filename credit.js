@@ -6,7 +6,7 @@ if(window.top!==window.self){try{document.documentElement.style.display='none';w
    number is saved as the CONTACT_WA secret on the worker (the number never
    appears in this site's code). */
 (()=>{
-window.JP_VERSION='1.3.1';
+window.JP_VERSION='1.4.0';
 const CONTACT='about.html';   // the maker's page: story, privacy, thanks. (No phone number anywhere.)
 const API='https://jhatpat-drop.tadit.workers.dev';
 const N={bn:'বানিয়েছেন অনিন্দ্য নন্দী',hi:'निर्माता: अनिंद्य नंदी',en:'Made by Anindya Nandy'};
@@ -38,7 +38,7 @@ const draw0=draw;draw=function(){draw0();net();const a=document.getElementById('
 let pend=0,pt=0;
 function flush(){clearTimeout(pt);if(!pend)return;const n=pend;pend=0;
   try{const b=JSON.stringify({files:n});if(!(navigator.sendBeacon&&navigator.sendBeacon(API+'/c',new Blob([b],{type:'text/plain'}))))fetch(API+'/c',{method:'POST',body:b,keepalive:true}).catch(()=>{})}catch(e){}}
-window.JPCount=n=>{n=Math.floor(+n||0);if(n<1||location.hostname==='localhost')return;pend+=n;clearTimeout(pt);pt=setTimeout(flush,4000)};
+window.JPCount=n=>{n=Math.floor(+n||0);if(n<1||location.hostname==='localhost'||navigator.webdriver)return;pend+=n;clearTimeout(pt);pt=setTimeout(flush,4000)};
 addEventListener('pagehide',flush);
 const lg=()=>document.documentElement.lang;
 const nf=n=>{try{return n.toLocaleString(lg()==='en'?'en-IN':lg()+'-IN')}catch(e){return String(n)}};

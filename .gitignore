@@ -1,0 +1,4 @@
+node_modules/
+site-worker/.wrangler/
+site-worker/public/
+worker/.wrangler/

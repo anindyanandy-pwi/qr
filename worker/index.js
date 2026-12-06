@@ -24,7 +24,7 @@ const DAY_LINKS = 30, DAY_BYTES = 300 * 1024 * 1024;   // per person per day
 const PIN_TRIES = 5, REPORTS_BLOCK = 3;
 const DAY_ALL_LINKS = 400;                     // everyone together, per day: keeps the free plan from being used up
 const DAY_DROPS = 40, DAY_DESKS = 15, DAY_THANKS = 5, DAY_PINGS = 300;   // per person per day
-const APP = 'https://anindyanandy-pwi.github.io/qr/';
+const APP = 'https://app.tadit.workers.dev/';
 // only real phone-notification services may be used as a "tell me" address
 const PUSH_HOST = /(^|\.)(fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com|push\.apple\.com)$/;
 const pushOk = u => { try { const x = new URL(u); return x.protocol === 'https:' && PUSH_HOST.test(x.hostname) && u.length < 1000; } catch (e) { return false; } };
