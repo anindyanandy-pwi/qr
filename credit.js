@@ -6,17 +6,22 @@ if(window.top!==window.self){try{document.documentElement.style.display='none';w
    number is saved as the CONTACT_WA secret on the worker (the number never
    appears in this site's code). */
 (()=>{
-window.JP_VERSION='1.2.1';
+window.JP_VERSION='1.3.0';
 const CONTACT='about.html';   // the maker's page: story, privacy, thanks. (No phone number anywhere.)
 const API='https://jhatpat-drop.jhatpat-drop.workers.dev';
 const N={bn:'বানিয়েছেন অনিন্দ্য নন্দী',hi:'निर्माता: अनिंद्य नंदी',en:'Made by Anindya Nandy'};
 window.JP_CREDIT={contact:CONTACT,text:l=>N[l]||N.en,all:'বানিয়েছেন অনিন্দ্য নন্দী · निर्माता: अनिंद्य नंदी · Made by Anindya Nandy'};
 const st=document.createElement('style');
-st.textContent='#jpCredit{display:block;width:max-content;max-width:100%;margin:8px auto 0;padding:3px 12px;font-size:13px;font-weight:600;line-height:1.4;color:inherit;opacity:.72;text-align:center;text-decoration:none;border:1px solid currentColor;border-color:color-mix(in srgb,currentColor 25%,transparent);border-radius:999px}#jpCredit[href]:hover{color:#e4002b;opacity:1}@media print{#jpCredit{display:none}}';
+st.textContent='#jpCredit{display:block;width:max-content;max-width:100%;margin:8px auto 0;padding:3px 12px;font-size:13px;font-weight:600;line-height:1.4;color:inherit;opacity:.8;text-align:center;text-decoration:none;border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:999px}'
+ /* in a page header the name sits right under the app's name, as a signature: always in view, never in the way */
+ +'.brand #jpCredit{width:auto;margin:2px 0 0;padding:0;border:0;border-radius:0;font-size:12.5px;line-height:1.25;text-align:left;white-space:nowrap;opacity:.86}'
+ +'.brand #jpCredit::before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:#ffd400;box-shadow:0 0 0 1px #1113;margin-right:6px;vertical-align:1px}'
+ +'.brand svg{border-radius:27%;box-shadow:0 0 0 1px light-dark(transparent,#ffffff40)}'
+ +'.brand:has(#jpCredit) .tag{display:none}#jpCredit[href]:hover{opacity:1;text-decoration:underline}@media print{#jpCredit{display:none}}';
 document.head.append(st);
 let draw=function(){
   let a=document.getElementById('jpCredit');
-  if(!a){a=document.createElement('a');a.id='jpCredit';const m=document.querySelector('main')||document.body;m.prepend(a)}
+  if(!a){a=document.createElement('a');a.id='jpCredit';const h=document.querySelector('.brand h1'),m=document.querySelector('main')||document.body;if(h&&h.parentNode)h.parentNode.append(a);else m.prepend(a)}
   const tx=N[document.documentElement.lang]||N.en;if(a.textContent!==tx)a.textContent=tx;
   if(CONTACT&&!/about\.html$/.test(location.pathname))a.href=CONTACT;else a.removeAttribute('href');
 }
@@ -38,11 +43,12 @@ addEventListener('pagehide',flush);
 const lg=()=>document.documentElement.lang;
 const nf=n=>{try{return n.toLocaleString(lg()==='en'?'en-IN':lg()+'-IN')}catch(e){return String(n)}};
 const ST={bn:n=>`এ পর্যন্ত ${n}টি ফাইল পৌঁছে দিয়েছে তড়িৎ`,hi:n=>`अब तक तड़ित ने ${n} फ़ाइलें पहुँचाई हैं`,en:n=>`${n} files delivered by Tadit so far`};
+const BY={bn:' · অনিন্দ্য নন্দীর তৈরি',hi:' · अनिंद्य नंदी की रचना',en:' · made by Anindya Nandy'};
 let stats=null;
 window.JPStats=()=>stats?Promise.resolve(stats):fetch(API+'/s').then(r=>r.json()).then(j=>stats=j).catch(()=>null);
 function drawStat(){const v=document.getElementById('vStart');if(!v||!stats||!(stats.files>=1000))return;
   let p=document.getElementById('jpStat');if(!p){p=document.createElement('p');p.id='jpStat';p.style.cssText='text-align:center;font-size:14px;font-weight:600;opacity:.75;margin:18px 0 0';v.append(p)}
-  p.textContent=(ST[lg()]||ST.en)(nf(stats.files))}
+  p.textContent=(ST[lg()]||ST.en)(nf(stats.files))+(BY[lg()]||BY.en)}
 /* ---- thank-you: asked once, only after something worked, never sent unless the person taps ---- */
 const TH={bn:{q:'কাজে লাগল? এটি বিনামূল্যে বানিয়েছেন অনিন্দ্য নন্দী।',b:'ধন্যবাদ জানান 🙏',ok:'ধন্যবাদ পৌঁছে গেছে ✓',more:'দু-কথা লিখতে চান?'},
  hi:{q:'काम आया? इसे अनिंद्य नंदी ने मुफ़्त में बनाया है।',b:'धन्यवाद कहें 🙏',ok:'धन्यवाद पहुँच गया ✓',more:'दो शब्द लिखना चाहेंगे?'},

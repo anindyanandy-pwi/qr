@@ -2,6 +2,14 @@
 
 Every release has its own branch on GitHub (`release-vX.Y`). To roll back, publish that branch's files.
 
+## 1.3.0 — 6 Dec 2026 (branch `release-v1.3`)
+- New colours on every page, matching the logo: black and yellow for actions, red only for warnings and errors.
+- The maker's name now sits under the app name in every page header.
+- "Add to home screen" is offered on the start screen (with the two steps for iPhone), and can be dismissed.
+- Bengali and Hindi on the main page rewritten in everyday language.
+- A private inbox page for the maker (`inbox.html`); it works once an ADMIN_KEY secret is set on the server.
+- When receiving, the share-only options no longer show on the transfer screen.
+
 ## 1.2.1 — 6 Dec 2026 (branch `release-v1.2.1`)
 - Start and receive screens fit one phone screen; the QR screen is tighter; an approval request now slides up over the page instead of sitting below it.
 - Receive approvals use the right words ("wants to send you files" / "Accept").

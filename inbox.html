@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' blob: data: https://jhatpat-drop.jhatpat-drop.workers.dev https://0.peerjs.com wss://0.peerjs.com; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#111111">
+<title>Tadit — maker's inbox</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ec,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5b5b5b,#a8a8a8);--line:light-dark(#dcd8cf,#2a2a2a);--card:light-dark(#fff,#181818);--act:light-dark(#111,#ffd400);--on-act:light-dark(#ffd400,#111)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Hind Siliguri",sans-serif}
+main{max-width:680px;margin:0 auto;padding:16px 16px 60px}h1{font-size:26px;margin:8px 0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin:0 0 10px}
+.big{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center}.big b{display:block;font-size:28px}
+.meta{font-size:13px;color:var(--mute)}.msg{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:4px}
+.rep{border-color:#c4001f}
+input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit}
+.btn{font:inherit;font-weight:700;min-height:46px;padding:0 16px;border-radius:12px;border:0;background:var(--act);color:var(--on-act);cursor:pointer;margin-top:10px}
+.btn.ghost{background:none;color:inherit;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+<main>
+<h1>Tadit — maker's inbox</h1>
+<form id="keyForm" class="card"><label for="key">Admin key</label><input id="key" type="password" autocomplete="current-password" minlength="20" required>
+<button class="btn">Open</button> <span id="st" class="meta" role="status"></span></form>
+<div id="out" hidden>
+<div class="card big"><div><b id="nFiles">0</b>files delivered</div><div><b id="nXfers">0</b>transfers</div><div><b id="nThanks">0</b>thanks</div></div>
+<p><button class="btn ghost" id="csv">Download as CSV</button> <button class="btn ghost" id="lock">Forget key on this device</button></p>
+<div id="list"></div>
+</div>
+</main>
+<script>
+const API='https://jhatpat-drop.jhatpat-drop.workers.dev',$=q=>document.querySelector(q);let data=null;
+const get=()=>{try{return localStorage.getItem('jp-admin')||''}catch(e){return''}};
+async function load(k){$('#st').textContent='…';
+  let r;try{r=await fetch(API+'/t/list',{headers:{Authorization:'Bearer '+k},cache:'no-store'})}catch(e){$('#st').textContent='No connection.';return}
+  if(!r.ok){$('#st').textContent=r.status===401?'Wrong key, or no key has been set on the server yet.':r.status===429?'Too many tries today.':'Server error.';return}
+  data=await r.json();try{localStorage.setItem('jp-admin',k)}catch(e){}
+  $('#keyForm').hidden=true;$('#out').hidden=false;
+  const sum=f=>data.days.reduce((a,d)=>a+(+d[f]||0),0);$('#nFiles').textContent=sum('files').toLocaleString('en-IN');$('#nXfers').textContent=sum('xfers').toLocaleString('en-IN');$('#nThanks').textContent=sum('thanks').toLocaleString('en-IN');
+  const L=$('#list');L.textContent='';
+  if(!data.rows.length){const p=document.createElement('p');p.className='meta';p.textContent='No messages yet.';L.append(p)}
+  for(const x of data.rows){const d=document.createElement('div');d.className='card'+(x.kind==='report'?' rep':'');
+    const m=document.createElement('div');m.className='meta';m.textContent=(x.kind==='report'?'REPORT · ':'Thanks · ')+new Date(x.at).toLocaleString('en-IN')+(x.name?' · '+x.name:'')+(x.place?' · '+x.place:'')+(x.lang?' · '+x.lang:'');
+    const b=document.createElement('div');b.className='msg';b.textContent=x.msg||(x.kind==='report'?'':'🙏');d.append(m,b);L.append(d)}}
+$('#keyForm').onsubmit=e=>{e.preventDefault();load($('#key').value.trim())};
+$('#lock').onclick=()=>{try{localStorage.removeItem('jp-admin')}catch(e){}location.reload()};
+$('#csv').onclick=()=>{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';const rows=[['id','time','kind','name','place','message','lang']].concat(data.rows.map(x=>[x.id,new Date(x.at).toISOString(),x.kind,x.name,x.place,x.msg,x.lang]));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(q).join(',')).join('\n')],{type:'text/csv'}));a.download='tadit-thanks.csv';a.click()};
+if(get())load(get());
+</script>
+</body>
+</html>

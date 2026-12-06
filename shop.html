@@ -19,7 +19,7 @@
    PICTURE: the shop's QR ticket on the left, a column of token cards on the right
    COLOUR and TYPE: warm paper ground, ink, signal red; Hind Siliguri/Hind, Archivo for tokens
    LAYOUT: PC: two columns (QR+settings | jobs). Phone: one column */
-:root{color-scheme:light dark;--bg:light-dark(#f3f1ec,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5b5b5b,#a8a8a8);--line:light-dark(#dcd8cf,#2a2a2a);--red:#e4002b;--card:light-dark(#fff,#181818);--ok:light-dark(#0a7a3d,#4cd38a)}
+:root{color-scheme:light dark;--bg:light-dark(#f3f1ec,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--mute:light-dark(#5b5b5b,#a8a8a8);--line:light-dark(#dcd8cf,#2a2a2a);--red:light-dark(#c4001f,#ff5a72);--act:light-dark(#111,#ffd400);--on-act:light-dark(#ffd400,#111);--brand:#ffd400;--card:light-dark(#fff,#181818);--ok:light-dark(#0a7a3d,#4cd38a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -32,11 +32,11 @@ h1{font-size:24px;line-height:1.05;margin:0}
 .lang{display:flex;gap:4px}
 .lang button{font:inherit;font-size:15px;min-height:40px;padding:0 9px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:8px;cursor:pointer}
 .lang button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.btn{font:inherit;font-weight:700;min-height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--red);color:#fff;cursor:pointer}
+.btn{font:inherit;font-weight:700;min-height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--act);color:var(--on-act);cursor:pointer}
 .btn.ghost{background:none;color:var(--ink);border:2px solid var(--line)}
 .btn.ink{background:var(--ink);color:var(--bg)}
 .btn.sm{min-height:40px;padding:0 12px;font-size:15px}
-button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--act);outline-offset:2px}
 input[type=text],textarea{font:inherit;font-size:17px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);width:100%}
 .sub{color:var(--mute);margin:4px 0 10px}
 
@@ -53,7 +53,7 @@ input[type=text],textarea{font:inherit;font-size:17px;padding:12px 14px;border:2
 .tk-top b{display:block;font-size:22px;line-height:1.2;overflow-wrap:anywhere}
 .qrbox{display:grid;place-items:center;aspect-ratio:1;padding:16px;position:relative}
 .qrbox img,.qrbox canvas{width:100%!important;height:auto!important;image-rendering:pixelated}
-.qrbox.wait::after{content:"";width:44px;height:44px;border:5px solid #eee;border-top-color:var(--red);border-radius:50%;animation:r 1s linear infinite;position:absolute}
+.qrbox.wait::after{content:"";width:44px;height:44px;border:5px solid #eee;border-top-color:var(--act);border-radius:50%;animation:r 1s linear infinite;position:absolute}
 .perf{position:relative;border-top:2px dashed #d6d6d6;margin:0 22px}
 .perf::before,.perf::after{content:"";position:absolute;top:-14px;width:26px;height:26px;border-radius:50%;background:var(--bg)}
 .perf::before{left:-36px}.perf::after{right:-36px}
@@ -66,7 +66,7 @@ input[type=text],textarea{font:inherit;font-size:17px;padding:12px 14px;border:2
 .opts{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 16px}
 .opt{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .opt:last-child{border:0}
-.opt input{width:22px;height:22px;accent-color:var(--red);flex:none}
+.opt input{width:22px;height:22px;accent-color:var(--act);flex:none}
 .sidebtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 details.tips{margin-top:14px;font-size:15px;color:var(--mute)}
 details.tips summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
@@ -79,8 +79,8 @@ details.tips code{background:var(--card);padding:2px 6px;border-radius:6px;overf
 .jobs{display:grid;gap:14px}
 .job{background:var(--card);border:1px solid var(--line);border-radius:18px;display:grid;grid-template-columns:110px minmax(0,1fr);overflow:hidden}
 .job.new{animation:pop .7s ease}
-@keyframes pop{0%{transform:scale(.98);box-shadow:0 0 0 4px var(--red)}100%{transform:none;box-shadow:none}}
-.tok{background:var(--red);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 6px;text-align:center}
+@keyframes pop{0%{transform:scale(.98);box-shadow:0 0 0 4px var(--act)}100%{transform:none;box-shadow:none}}
+.tok{background:var(--act);color:var(--on-act);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px 6px;text-align:center}
 .tok small{font-size:13px;opacity:.85}
 .tok b{font:800 48px/1 Archivo,system-ui,sans-serif}
 .tok span{font-size:13px;opacity:.9;margin-top:6px}
@@ -88,14 +88,14 @@ details.tips code{background:var(--card);padding:2px 6px;border-radius:6px;overf
 .jb{padding:14px 16px;display:grid;gap:10px}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chip{font-size:14px;font-weight:700;padding:3px 10px;border-radius:999px;background:color-mix(in srgb,var(--ink) 8%,var(--card));white-space:nowrap}
-.chip.hot{background:var(--red);color:#fff}
+.chip.hot{background:var(--act);color:var(--on-act)}
 .note{font-size:15px;background:color-mix(in srgb,#f5c400 22%,var(--card));padding:8px 10px;border-radius:10px;overflow-wrap:anywhere}
 .files{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .file{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:10px;align-items:center}
 .file .nm{font-weight:600;line-height:1.25;overflow-wrap:anywhere;font-size:15px}
 .file .mt{font-size:13px;color:var(--mute)}
 .file .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:4px}
-.file .bar i{display:block;height:100%;width:0;background:var(--red)}
+.file .bar i{display:block;height:100%;width:0;background:var(--act)}
 .file .fa{display:flex;gap:6px}
 .jacts{display:flex;gap:8px;flex-wrap:wrap}
 .gone{color:var(--mute);font-size:15px}
@@ -124,7 +124,7 @@ details.tips code{background:var(--card);padding:2px 6px;border-radius:6px;overf
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .sendbtn{width:100%;min-height:60px;font-size:21px;margin-top:16px}
 .tokcard{background:#fff;color:#111;border-radius:22px;overflow:hidden;box-shadow:0 18px 40px -18px #00000059;text-align:center}
-.tokcard .top{background:var(--red);color:#fff;padding:18px}
+.tokcard .top{background:var(--act);color:var(--on-act);padding:18px}
 .tokcard .top small{font-size:15px;opacity:.9}
 .tokcard .top b{display:block;font:800 clamp(80px,26vw,120px)/1 Archivo,system-ui,sans-serif}
 .tokcard p{margin:14px 18px 4px;font-size:19px;font-weight:700}
@@ -134,7 +134,7 @@ details.tips code{background:var(--card);padding:2px 6px;border-radius:6px;overf
 .priv{font-size:14px;color:var(--mute);text-align:center;margin-top:12px}
 .status{margin:14px 0;padding:12px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:center;font-weight:600}
 .status.bad{background:color-mix(in srgb,var(--red) 12%,var(--bg));border-color:transparent;color:light-dark(#9b001d,#ff8a9e)}
-.spin{width:44px;height:44px;border:5px solid var(--line);border-top-color:var(--red);border-radius:50%;margin:30px auto;animation:r 1s linear infinite}
+.spin{width:44px;height:44px;border:5px solid var(--line);border-top-color:var(--act);border-radius:50%;margin:30px auto;animation:r 1s linear infinite}
 @keyframes r{to{transform:rotate(1turn)}}
 @media (prefers-reduced-motion:reduce){.spin,.qrbox.wait::after{animation:none}.job.new{animation:none}}
 @media (max-width:820px){.dash{grid-template-columns:minmax(0,1fr)}.side{position:static}.ticket{max-width:400px;margin:0 auto}}
@@ -144,7 +144,7 @@ details.tips code{background:var(--card);padding:2px 6px;border-radius:6px;overf
 .ownbox{background:#fff;color:#111;border-radius:20px;padding:20px;max-width:380px;width:100%;text-align:center}
 .ownbox b{font-size:19px}.ownbox .qrbox{padding:10px}.ownbox p{font-size:15px;color:#444;margin:0 0 14px}
 .est{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:12px 0 0;font-weight:600;font-size:15px}
-.prot{margin-top:6px;font:inherit;font-size:13px;font-weight:700;border:1.5px solid var(--red);color:var(--red);background:none;border-radius:999px;padding:3px 12px;min-height:32px;cursor:pointer}
+.prot{margin-top:6px;font:inherit;font-size:13px;font-weight:700;border:1.5px solid var(--act);color:var(--act);background:none;border-radius:999px;padding:3px 12px;min-height:32px;cursor:pointer}
 .prot.on{background:#0a7a3d;border-color:#0a7a3d;color:#fff}
 .paybox{background:#fff;color:#111;border-radius:20px;padding:16px;margin-top:14px;text-align:center;box-shadow:0 18px 40px -18px #00000059}
 .payamt{font:800 40px/1 Archivo,system-ui,sans-serif;margin-bottom:10px}
@@ -159,17 +159,17 @@ details.tips code{background:var(--card);padding:2px 6px;border-radius:6px;overf
 .medbox{background:var(--card);color:var(--ink);border-radius:18px;padding:14px;width:min(100%,560px);max-height:100%;overflow:auto}
 .medhint{margin:0 0 10px;font-weight:600;font-size:15px}
 .medstage{display:grid;place-items:center}#medCv{max-width:100%;touch-action:none;cursor:crosshair;border-radius:8px}
-.chk2{display:flex;gap:8px;align-items:center;margin:10px 0 6px;font-size:15px}.chk2 input{width:20px;height:20px;accent-color:var(--red)}
+.chk2{display:flex;gap:8px;align-items:center;margin:10px 0 6px;font-size:15px}.chk2 input{width:20px;height:20px;accent-color:var(--act)}
 #wmText{font-size:15px;padding:8px 10px}
 .medbtns{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;margin-top:10px}
 body.disp main{max-width:none;padding:0}body.disp header{display:none}
 #vDisp{min-height:100vh;display:flex;flex-direction:column;padding:2.5vw}
-.dhead{display:flex;align-items:baseline;justify-content:space-between;gap:20px;border-bottom:6px solid var(--red);padding-bottom:12px;flex-wrap:wrap}
+.dhead{display:flex;align-items:baseline;justify-content:space-between;gap:20px;border-bottom:6px solid var(--act);padding-bottom:12px;flex-wrap:wrap}
 .dhead b{font-size:clamp(28px,4vw,56px);line-height:1.1}.dhead span{font-size:clamp(16px,2vw,28px);color:var(--mute)}
 .dgrid{display:grid;grid-template-columns:2fr 1fr;gap:3vw;flex:1;margin-top:2vw}
 .dgrid h2{font-size:clamp(20px,2.4vw,36px);margin:0 0 1vw}
 .dnums{display:flex;flex-wrap:wrap;gap:1.5vw}.dnums b{font:800 clamp(60px,10vw,180px)/1 Archivo,system-ui,sans-serif;background:var(--card);border:2px solid var(--line);border-radius:2vw;padding:1vw 2vw;min-width:1.6em;text-align:center}
-.dnums b.hot{background:var(--red);color:#fff;border-color:var(--red)}
+.dnums b.hot{background:var(--act);color:var(--on-act);border-color:var(--act)}
 .dnow{font:800 clamp(40px,6vw,110px)/1.1 Archivo,system-ui,sans-serif;color:var(--mute)}
 .dfoot{display:flex;justify-content:space-between;gap:10px;color:var(--mute);font-size:clamp(14px,1.4vw,20px)}
 @media(max-width:700px){.dgrid{grid-template-columns:1fr}}
@@ -313,12 +313,12 @@ body.disp main{max-width:none;padding:0}body.disp header{display:none}
   <div class="dgrid"><div><h2 data-t="dispReady"></h2><div id="dReady" class="dnums"></div></div><div><h2 data-t="dispPrinting"></h2><div id="dPrint" class="dnow"></div></div></div>
   <div class="dfoot"><span id="dState"></span><span id="dTap" data-t="dTap"></span></div>
 </section>
-<div class="own" id="dispModal" hidden><div class="ownbox"><b data-t="dispT"></b><div class="qrbox" id="dispQr"></div><p data-t="dispP"></p><p><a id="dispLink" target="_blank" rel="noopener" style="color:#e4002b;overflow-wrap:anywhere"></a></p><button class="btn ink" id="dispClose" data-t="close"></button></div></div>
+<div class="own" id="dispModal" hidden><div class="ownbox"><b data-t="dispT"></b><div class="qrbox" id="dispQr"></div><p data-t="dispP"></p><p><a id="dispLink" target="_blank" rel="noopener" style="color:inherit;font-weight:700;overflow-wrap:anywhere"></a></p><button class="btn ink" id="dispClose" data-t="close"></button></div></div>
 <div class="own" id="rcptModal" hidden><div class="ownbox" style="max-width:440px"><img id="rcptImg" alt="" style="width:100%;border-radius:10px;border:1px solid #ddd"><div style="display:flex;gap:8px;margin-top:12px"><a class="btn" id="rcptSave" data-t="rcptSave" style="flex:1;display:flex;align-items:center;justify-content:center;text-decoration:none"></a><button class="btn ink" id="rcptClose" data-t="close" style="flex:1"></button></div></div></div>
 <div class="med" id="med" hidden><div class="medbox"><p class="medhint" data-t="medHint"></p><div id="medStage" class="medstage"><canvas id="medCv"></canvas></div><label class="chk2"><input type="checkbox" id="wmOn" checked><span data-t="wmOn"></span></label><input type="text" id="wmText" maxlength="90"><div class="medbtns"><button class="btn ghost" id="medUndo" data-t="undo"></button><button class="btn ghost" id="medCancel" data-t="cancel2"></button><button class="btn" id="medUse" data-t="useIt"></button></div></div></div>
 <!-- printable standee -->
 <div id="standee"><div class="sd-card" id="sdCard">
-  <div class="sd-top"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#fff"/><rect x="8" y="8" width="13" height="13" rx="3" fill="none" stroke="#e4002b" stroke-width="3"/><rect x="12.5" y="12.5" width="4" height="4" rx="1" fill="#e4002b"/><path d="M20 31 31 20M23.5 20H31v7.5" fill="none" stroke="#e4002b" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b id="sdHead">ফাইল পাঠান · फ़ाइल भेजें</b><span id="sdSub">Scan to send files for printing</span></div></div>
+  <div class="sd-top"><svg viewBox="0 0 40 40"><rect width="40" height="40" rx="11" fill="#fff"/><rect x="8" y="8" width="13" height="13" rx="3" fill="none" stroke="currentColor" stroke-width="3"/><rect x="12.5" y="12.5" width="4" height="4" rx="1" fill="#ffd400"/><path d="M20 31 31 20M23.5 20H31v7.5" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b id="sdHead">ফাইল পাঠান · फ़ाइल भेजें</b><span id="sdSub">Scan to send files for printing</span></div></div>
   <div class="sd-shop" id="sdShop"></div>
   <div class="sd-qr"><img id="sdQr" alt=""></div>
   <div class="sd-code" id="sdCode"></div>

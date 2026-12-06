@@ -100,6 +100,15 @@ async function route(req, env, ctx) {
     await env.DB.prepare('INSERT INTO stats(day,files,xfers,thanks) VALUES(?,?,1,0) ON CONFLICT(day) DO UPDATE SET files=files+excluded.files, xfers=xfers+1').bind(today(), n).run();
     return json({ ok: true });
   }
+  // The maker's own reading page. Works only after the owner sets an ADMIN_KEY secret on this worker (20+ characters).
+  if (p[0] === 't' && p[1] === 'list' && req.method === 'GET') {
+    if (!await allow(req, env, 'a', 40)) return json({ error: 'daily' }, 429);
+    const k = (req.headers.get('Authorization') || '').replace(/^Bearer\s+/, '');
+    if (!env.ADMIN_KEY || String(env.ADMIN_KEY).length < 20 || k.length < 20 || await sha('k|' + k) !== await sha('k|' + env.ADMIN_KEY)) return json({ error: 'auth' }, 401);
+    const rows = (await env.DB.prepare('SELECT id,at,kind,name,place,msg,lang FROM thanks ORDER BY id DESC LIMIT 1000').all()).results;
+    const days = (await env.DB.prepare('SELECT day,files,xfers,thanks FROM stats ORDER BY day DESC LIMIT 400').all()).results;
+    return new Response(JSON.stringify({ rows, days }), { headers: { ...CORS, 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+  }
   if (p[0] === 't' && req.method === 'POST') {                       // a thank-you (or a problem report) for the maker
     const b = await req.json(); const kind = b.kind === 'report' ? 'report' : 'thanks';
     if (!await allow(req, env, 't', DAY_THANKS)) return json({ error: 'daily' }, 429);

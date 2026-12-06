@@ -35,7 +35,7 @@ function done(opt={}){
     o.innerHTML='<div style="max-width:420px;width:100%;text-align:center"><div style="width:72px;height:72px;border-radius:50%;background:#0a7a3d;color:#fff;display:grid;place-items:center;margin:0 auto 16px"><svg viewBox="0 0 24 24" width="38" height="38" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>'
       +'<h2 id="jpDoneT" style="font-size:28px;margin:0 0 8px"></h2><p id="jpDoneS" style="margin:0 0 20px;line-height:1.5;opacity:.8"></p>'
       +'<button id="jpDoneStay" style="font:inherit;font-weight:700;width:100%;min-height:50px;border-radius:12px;border:2px solid currentColor;background:none;color:inherit;margin-bottom:10px;cursor:pointer"></button>'
-      +'<a id="jpDoneOwn" href="send.html" style="display:flex;align-items:center;justify-content:center;font-weight:700;min-height:50px;border-radius:12px;background:#e4002b;color:#fff;text-decoration:none"></a></div>';
+      +'<a id="jpDoneOwn" href="send.html" style="display:flex;align-items:center;justify-content:center;font-weight:700;min-height:50px;border-radius:12px;background:#111;color:#ffd400;text-decoration:none"></a></div>';
     document.body.append(o);
     o.querySelector('#jpDoneStay').onclick=()=>{o.remove();if(opt.canStay!==false)rearm()};
     o.querySelector('#jpDoneOwn').onclick=()=>clear();
