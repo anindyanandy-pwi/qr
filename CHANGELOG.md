@@ -2,6 +2,15 @@
 
 Every release has its own branch on GitHub (`release-vX.Y`). To roll back, publish that branch's files.
 
+## 1.2.1 — 6 Dec 2026 (branch `release-v1.2.1`)
+- Start and receive screens fit one phone screen; the QR screen is tighter; an approval request now slides up over the page instead of sitting below it.
+- Receive approvals use the right words ("wants to send you files" / "Accept").
+- Direct WhatsApp contact is back, on the About page.
+- Meeting screen: the presenter can lock the room against new viewers.
+- Server: open-once links and daily limits are now checked and counted in one step.
+- "View only" wording now says screenshots can't be stopped. Scanning your own desk QR says it is yours.
+- When a direct connection fails, the page offers the link route.
+
 ## 1.2.0 — 6 Dec 2026 (branch `release-v1.2`)
 Name and look
 - The app is now **Tadit · তড়িৎ · तड़ित**, with a new icon (a file in flight, trailing QR squares). The web address is unchanged.

@@ -113,7 +113,12 @@ async function route(req, env, ctx) {
   if (p[0] === 'health') return json({ ok: true });
   // Maker contact: redirects to WhatsApp so the number is never in the site's code.
   // Set with: npx wrangler secret put CONTACT_WA   (digits with country code, e.g. 9198xxxxxxxx)
-  if (p[0] === 'contact') return Response.redirect(APP + 'about.html', 302);
+  // Maker contact: opens WhatsApp. The number lives only in the CONTACT_WA secret, never in the site's code.
+  if (p[0] === 'contact') {
+    const n = String(env.CONTACT_WA || '').replace(/\D/g, '');
+    if (!n) return Response.redirect(APP + 'about.html', 302);
+    return Response.redirect('https://wa.me/' + n + '?text=' + encodeURIComponent('Hello, I found you through Tadit (তড়িৎ).'), 302);
+  }
   if (p[0] === 'l') return links(req, env, ctx, p);
   if (p[0] === 'pm' && /^[0-9a-f]{64}$/.test(p[1] || '')) {      // service worker asks: any message for this phone?
     const m = await env.DB.prepare('SELECT msg FROM pmsg WHERE ep=?').bind(p[1]).first();
@@ -240,11 +245,12 @@ async function links(req, env, ctx, p) {
     const exp = LINK_EXP.includes(+b.exp) ? +b.exp : 86400;
     // per-person daily limit (IP is hashed with a server secret and kept for one day only)
     const day = today();
-    const all = await env.DB.prepare('SELECT n FROM rl WHERE k=?').bind('ALL|' + day).first();
-    if (all && all.n >= DAY_ALL_LINKS) return json({ error: 'daily' }, 429);
     const who = await sha((req.headers.get('CF-Connecting-IP') || 'x') + '|' + day + '|' + (env.VAPID_PRIVATE_JWK || '').slice(-24));
-    const r = await env.DB.prepare('SELECT n,bytes FROM rl WHERE k=?').bind(who).first();
-    if (r && (r.n >= DAY_LINKS || r.bytes + acct > DAY_BYTES)) return json({ error: 'daily' }, 429);
+    // each person's count goes up first and is checked after, so many requests at once cannot slip past the limit
+    const r = await env.DB.prepare('INSERT INTO rl(k,n,bytes,day) VALUES(?,1,?,?) ON CONFLICT(k) DO UPDATE SET n=n+1,bytes=bytes+excluded.bytes RETURNING n,bytes').bind(who, acct, day).first();
+    if (r.n > DAY_LINKS || r.bytes > DAY_BYTES) return json({ error: 'daily' }, 429);
+    const allN = await env.DB.prepare('INSERT INTO rl(k,n,bytes,day) VALUES(?,1,0,?) ON CONFLICT(k) DO UPDATE SET n=n+1 RETURNING n').bind('ALL|' + day, day).first();
+    if (allN.n > DAY_ALL_LINKS) return json({ error: 'daily' }, 429);
     const used = await env.DB.prepare('SELECT COALESCE(SUM(total),0) AS t FROM links').first();
     if (used.t + acct > LINK_STORE) return json({ error: 'store' }, 507);
     const nid = rid(12), up = rid(24);
@@ -253,8 +259,6 @@ async function links(req, env, ctx, p) {
     await env.DB.batch([
       env.DB.prepare('INSERT INTO links(id,up,parts,total,manifest,exp,maxdl,opens,lastopen,pin,tries,sub,lang,reports,ready,at) VALUES(?,?,?,?,?,?,?,0,0,?,0,?,?,0,0,?)')
         .bind(nid, await sha(up), JSON.stringify(parts), acct, b.manifest, now + exp * 1000, b.maxdl === 1 ? 1 : 0, pin, sub, ['bn', 'hi', 'en'].includes(b.lang) ? b.lang : 'bn', now),
-      env.DB.prepare('INSERT INTO rl(k,n,bytes,day) VALUES(?,1,?,?) ON CONFLICT(k) DO UPDATE SET n=n+1,bytes=bytes+excluded.bytes').bind(who, acct, day),
-      env.DB.prepare('INSERT INTO rl(k,n,bytes,day) VALUES(?,1,0,?) ON CONFLICT(k) DO UPDATE SET n=n+1').bind('ALL|' + day, day),
     ]);
     return json({ id: nid, up, exp: now + exp * 1000 });
   }
@@ -295,10 +299,10 @@ async function links(req, env, ctx, p) {
       return json({ error: 'pin', left }, 403);
     }
     const tok = rid(24);
-    await env.DB.batch([
-      env.DB.prepare('UPDATE links SET opens=opens+1,lastopen=?,tries=0 WHERE id=?').bind(now, id),
-      env.DB.prepare('INSERT INTO ltok(tok,id,until) VALUES(?,?,?)').bind(await sha(tok), id, now + 3 * 3600 * 1000),
-    ]);
+    // counted and checked in one step, so two people opening an open-once link at the same instant cannot both get in
+    const took = await env.DB.prepare('UPDATE links SET opens=opens+1,lastopen=?,tries=0 WHERE id=? AND (maxdl=0 OR opens<maxdl) RETURNING opens').bind(now, id).first();
+    if (!took) return json({ error: 'used' }, 410);
+    await env.DB.prepare('INSERT INTO ltok(tok,id,until) VALUES(?,?,?)').bind(await sha(tok), id, now + 3 * 3600 * 1000).run();
     if (L.sub && !L.opens) ctx.waitUntil(pushMsg(env, L.sub, { k: 'opened', n: parts.length, lang: L.lang }));
     return json({ manifest: L.manifest, parts, tok, exp: L.exp, once: !!L.maxdl });
   }

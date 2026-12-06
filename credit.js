@@ -6,7 +6,7 @@ if(window.top!==window.self){try{document.documentElement.style.display='none';w
    number is saved as the CONTACT_WA secret on the worker (the number never
    appears in this site's code). */
 (()=>{
-window.JP_VERSION='1.2.0';
+window.JP_VERSION='1.2.1';
 const CONTACT='about.html';   // the maker's page: story, privacy, thanks. (No phone number anywhere.)
 const API='https://jhatpat-drop.jhatpat-drop.workers.dev';
 const N={bn:'বানিয়েছেন অনিন্দ্য নন্দী',hi:'निर्माता: अनिंद्य नंदी',en:'Made by Anindya Nandy'};

@@ -249,11 +249,16 @@ async function load(list){
 function goLive(){
   code=rid(6);peer=new Peer(PREFIX+code,{config:ICE});
   peer.on('open',()=>{$('#qr').innerHTML='';new QRCode($('#qr'),{text:base+'#'+code,width:480,height:480,correctLevel:QRCode.CorrectLevel.L});$('#code').textContent=code.slice(0,3)+' '+code.slice(3)});
-  peer.on('connection',c=>{c.on('open',()=>{viewers.add(c);count();sendDeck(c)});c.on('close',()=>{viewers.delete(c);count()});c.on('error',()=>{viewers.delete(c);count()})});
+  peer.on('connection',c=>{if(roomLock){c.on('open',()=>{try{c.send(JSON.stringify({t:'locked'}))}catch(e){}setTimeout(()=>{try{c.close()}catch(e){}},800)});return}   // room locked: nobody new gets in
+    c.on('open',()=>{viewers.add(c);count();sendDeck(c)});c.on('close',()=>{viewers.delete(c);count()});c.on('error',()=>{viewers.delete(c);count()})});
   peer.on('disconnected',()=>{setTimeout(()=>{try{if(peer&&peer.disconnected)peer.reconnect()}catch(e){}},2000)});
   peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();peer=null;goLive()}else if(/network|server|socket/.test(e.type))setStatus('noNet','bad')});
 }
-function count(){$('#nView').textContent=viewers.size}
+let roomLock=false;
+const LK={bn:['ঘর খোলা — নতুন কেউ ঢুকতে পারবেন','ঘর বন্ধ — নতুন কেউ ঢুকতে পারবেন না'],hi:['कमरा खुला — नए लोग आ सकते हैं','कमरा बंद — कोई नया नहीं आ सकता'],en:['Room open — new viewers can join','Room locked — no new viewers']};
+function drawLock(){let b=$('#lockBtn');if(!b){b=document.createElement('button');b.id='lockBtn';b.type='button';b.className='btn ghost';b.style.cssText='margin-top:8px;min-height:44px;font-size:14px';$('#nView').parentNode.after(b);b.onclick=()=>{roomLock=!roomLock;drawLock()}}
+  b.textContent=(LK[lang]||LK.en)[roomLock?1:0];b.setAttribute('aria-pressed',roomLock)}
+function count(){$('#nView').textContent=viewers.size;drawLock()}
 function jsend(c,o){try{c.open&&c.send(JSON.stringify(o))}catch(e){}}
 async function sendDeck(c){
   const deck=c.deckSeq=(c.deckSeq||0)+1;

@@ -1,6 +1,6 @@
 // Receives files/links from the Android Share menu and hands them to the page.
 // ---- offline copy of the app: network first (always fresh when online), cache when offline
-const APP_CACHE='jp-app-v10';
+const APP_CACHE='jp-app-v11';
 const PRE=['./','home.html','send.html','jp-link.js','jp-sink.js','jp-live.js','jp-visit.js','jp-safe.js','credit.js','about.html','icon-180.png','index.html','offline.html','present.html','shop.html','desk.html','manifest.json','icon-192.png',
   'lib/qrcode.min.js','lib/jsQR.js',
   'lib/peerjs.min.js','lib/pdf.min.js','lib/jszip.min.js'];
