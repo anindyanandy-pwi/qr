@@ -3,7 +3,7 @@
    link's #fragment, which browsers never send to any server, so the drop box
    stores data it cannot read. */
 (()=>{
-const API='https://jhatpat-drop.jhatpat-drop.workers.dev';
+const API='https://jhatpat-drop.tadit.workers.dev';
 const CH=1<<20; // 1 MB pieces
 const b64u=b=>{let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const ub64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return Uint8Array.from(atob(s),c=>c.charCodeAt(0))};

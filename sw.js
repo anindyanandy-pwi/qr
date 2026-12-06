@@ -1,6 +1,6 @@
 // Receives files/links from the Android Share menu and hands them to the page.
 // ---- offline copy of the app: network first (always fresh when online), cache when offline
-const APP_CACHE='jp-app-v12';
+const APP_CACHE='jp-app-v13';
 const PRE=['./','home.html','send.html','jp-link.js','jp-sink.js','jp-live.js','jp-visit.js','jp-safe.js','credit.js','about.html','icon-180.png','index.html','offline.html','present.html','shop.html','desk.html','manifest.json','icon-192.png',
   'lib/qrcode.min.js','lib/jsQR.js',
   'lib/peerjs.min.js','lib/pdf.min.js','lib/jszip.min.js'];
@@ -50,7 +50,7 @@ self.addEventListener('fetch',e=>{
 // ---- "files waiting" notifications for desk/shop owners (pushed by the drop box)
 const PUSH_N={bn:n=>`${n}টি নতুন ফাইল/বার্তা অপেক্ষায় — খুলতে ট্যাপ করুন`,hi:n=>`${n} नई फ़ाइल/संदेश इंतज़ार में — खोलने के लिए टैप करें`,en:n=>`${n} new item${n>1?'s':''} waiting — tap to open`};
 const PUSH_G={bn:'নতুন ফাইল এসেছে — খুলতে ট্যাপ করুন',hi:'नई फ़ाइल आई है — खोलने के लिए टैप करें',en:'New files arrived — tap to open'};
-const API='https://jhatpat-drop.jhatpat-drop.workers.dev';
+const API='https://jhatpat-drop.tadit.workers.dev';
 const PUSH_L={bn:n=>`আপনার পাঠানো লিংক খোলা হয়েছে${n?` (${n}টি ফাইল)`:''} ✓`,hi:n=>`आपका भेजा लिंक खोला गया${n?` (${n} फ़ाइलें)`:''} ✓`,en:n=>`Your link was opened${n?` (${n} file${n>1?'s':''})`:''} ✓`};
 async function linkMsg(){
   try{const s=await self.registration.pushManager.getSubscription();if(!s)return false;

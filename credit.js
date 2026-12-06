@@ -2,13 +2,13 @@
 if(window.top!==window.self){try{document.documentElement.style.display='none';window.top.location=window.location.href}catch(e){}}
 /* Jhatpat — maker credit shown on every page.
    CONTACT: leave '' for now. To turn the link on, set it to
-   'https://jhatpat-drop.jhatpat-drop.workers.dev/contact' after the WhatsApp
+   'https://jhatpat-drop.tadit.workers.dev/contact' after the WhatsApp
    number is saved as the CONTACT_WA secret on the worker (the number never
    appears in this site's code). */
 (()=>{
-window.JP_VERSION='1.3.0';
+window.JP_VERSION='1.3.1';
 const CONTACT='about.html';   // the maker's page: story, privacy, thanks. (No phone number anywhere.)
-const API='https://jhatpat-drop.jhatpat-drop.workers.dev';
+const API='https://jhatpat-drop.tadit.workers.dev';
 const N={bn:'বানিয়েছেন অনিন্দ্য নন্দী',hi:'निर्माता: अनिंद्य नंदी',en:'Made by Anindya Nandy'};
 window.JP_CREDIT={contact:CONTACT,text:l=>N[l]||N.en,all:'বানিয়েছেন অনিন্দ্য নন্দী · निर्माता: अनिंद्य नंदी · Made by Anindya Nandy'};
 const st=document.createElement('style');
